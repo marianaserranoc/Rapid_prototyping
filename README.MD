@@ -40,8 +40,9 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 | | Status |
 |---|---|
 | **Built (v2, 28 Nov)** | Classes app with Motiva's structure (Explore list/map + near me + categories, class page, demo card payment, ticket, My bookings, Profile) and an owner dashboard (sign-up, studio location, classes by hand or **Excel import**, attendance, report). Six sub-features, each end to end (`prototype/README.md`) |
+| **Accounts and messages (v3)** | Owners and goers have accounts; every booking and cancellation automatically emails the goer and the studio and WhatsApps the goer, each message logged (`specs/2026-11-28-accounts-and-confirmations/`) |
 | **Decisions to defend** | Anyone can book (newcomers-only rule removed, against Owners C, D, E); card payment is a labelled demo; the map is a hypothesis (`specs/decision-log.md`) |
-| **Validated against ground truth** | 45/45 reference cases with known answers, rerun after every change (`prototype/scores.md`); mutation checks prove the tests catch overbooking, a regular slipping through, and data exposure (`prototype/tests/mutation-checks.md`) |
+| **Validated against ground truth** | 51/51 reference cases + 9/9 message cases with known answers, rerun after every change (`prototype/scores.md`); mutation checks prove the tests catch overbooking, a regular slipping through, and data exposure (`prototype/tests/mutation-checks.md`) |
 | **Security** | RLS with no direct table access, rules enforced server-side, PIN-gated owner actions, no secrets in Git, secret scan (`specs/tech-stack.md`) |
 | **Next evidence** | Round 2: a real owner releases a real class and at least 3 newcomers book (`evidence-log/user-feedback.md`, section 6) |
 
@@ -94,9 +95,10 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 │   ├── 2026-11-28-open-seats-map/                 ← sub-feature 4 (R9, R14 near me; hypothesis)
 │   ├── 2026-11-28-owner-onboarding-and-import/    ← sub-feature 5 (R11–R13: sign-up, location, Excel)
 │   ├── 2026-11-28-demo-payment/                   ← sub-feature 6 (R10, disclosed simulation)
+│   ├── 2026-11-28-accounts-and-confirmations/     ← sub-feature 7 (R11 v3, R15, R16)
 │   ├── decision-log.md                            ← what we decided, and the evidence for or against
 │   └── 2026-10-12-off-peak-seat-booking/          ← original combined spec (superseded)
-├── briefs/                    ← bounded build brief per task group (1–5), with review checklist
+├── briefs/                    ← bounded build brief per task group (1–6), with review checklist
 ├── prototype/                 ← the First Working Skeleton: schema, pages, ground truth, tests, demo
 ├── booking-test/              ← two-version booking page used in the reservation test
 ├── test-brief.md              ← one-page brief of the test and interviews
