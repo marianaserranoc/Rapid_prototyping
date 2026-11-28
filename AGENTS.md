@@ -21,7 +21,8 @@ A prototype that lets independent boutique studios in Casablanca and Rabat relea
 - **No card data, ever.** Card fields stay on the phone and are never sent, logged or stored; the booking keeps only `studio` or `card_demo` (GT-G03). The card step must always show the DEMO banner.
 - **Imports are all or nothing.** Never save part of an Excel import (GT-F03).
 - **No AI in the core flow.** Booking, seat counts, confirmation, prices, imports and map visibility are deterministic rules (`specs/tech-stack.md`, AI Fit Decision).
-- **Minimal personal data.** First name and phone number only. Never log, print, commit or show one person's data to another.
+- **Minimal personal data.** First name and phone number; an email only when the person gives one or has an account (for confirmations). Owners see first name + last 3 digits. Never log message content, and never print, commit or show one person's data to another.
+- **Messages are sent by the server only.** Confirmations come from the Edge Function `notify` (triggered by the database), never from the page; every attempt is logged in `notification_log`.
 - **No secrets in Git.** Secret keys, database passwords, PINs, tokens and `.env` files stay out of the repository. Only the Supabase publishable (anon) key may be committed, in `prototype/web/config.js`. Run `node prototype/tests/secret-scan.mjs` before every push.
 - **Small commits.** One requirement per commit, with the requirement number in the message (e.g. `R5: block bookings when seats run out`).
 - **Record unknowns as TBD.** Don't guess a tool, a number or a user behaviour; write TBD and say what would decide it.
