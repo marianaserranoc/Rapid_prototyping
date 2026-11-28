@@ -1,13 +1,22 @@
 -- Fixed reference data for the ground-truth set. TEST DATA ONLY: fake studios, fake numbers.
 -- Loaded fresh before every case by tests/run-ground-truth.mjs. Never load into the pilot database.
-truncate booking, released_class, studio, app_setting cascade;
+truncate notification_log, profile, booking, released_class, studio, app_setting cascade;
+delete from auth.users where email like '%@test.daba';
+
+-- Test accounts (fake). Owners of studio X, Y, Z; one goer; one account with no studio.
+insert into auth.users (id, email) values
+ ('0000000a-0000-0000-0000-00000000000a', 'owner.x@test.daba'),
+ ('0000000b-0000-0000-0000-00000000000b', 'owner.y@test.daba'),
+ ('0000000c-0000-0000-0000-00000000000c', 'owner.z@test.daba'),
+ ('0000000d-0000-0000-0000-00000000000d', 'goer@test.daba'),
+ ('0000000e-0000-0000-0000-00000000000e', 'newowner@test.daba');
 
 insert into app_setting values ('owner_invite', extensions.crypt('DABA-TEST-INVITE', extensions.gen_salt('bf')));
 
-insert into studio (id, name, address, owner_pin_hash, city, lat, lng) values
- ('11111111-1111-1111-1111-111111111111', 'Studio Atlas (test)', '1 Rue Test, Maarif, Casablanca', extensions.crypt('123456', extensions.gen_salt('bf')), 'Casablanca', 33.5797, -7.6347),
- ('22222222-2222-2222-2222-222222222222', 'Box Rabat (test)',    '2 Avenue Test, Agdal, Rabat',    extensions.crypt('567890', extensions.gen_salt('bf')), 'Rabat',      33.9989, -6.8498),
- ('33333333-3333-3333-3333-333333333333', 'No Pin Yet (test)',   '3 Rue Test, Gauthier, Casablanca', extensions.crypt('999999', extensions.gen_salt('bf')), 'Casablanca', null, null);
+insert into studio (id, name, address, city, lat, lng, owner_id) values
+ ('11111111-1111-1111-1111-111111111111', 'Studio Atlas (test)', '1 Rue Test, Maarif, Casablanca', 'Casablanca', 33.5797, -7.6347, '0000000a-0000-0000-0000-00000000000a'),
+ ('22222222-2222-2222-2222-222222222222', 'Box Rabat (test)',    '2 Avenue Test, Agdal, Rabat',    'Rabat',      33.9989, -6.8498, '0000000b-0000-0000-0000-00000000000b'),
+ ('33333333-3333-3333-3333-333333333333', 'No Pin Yet (test)',   '3 Rue Test, Gauthier, Casablanca', 'Casablanca', null, null,   '0000000c-0000-0000-0000-00000000000c');
 
 insert into released_class (id, studio_id, starts_at, class_type, category, instructor, price_mad, seats_released, listed) values
  ('aaaaaaaa-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', now() + interval '2 days', 'Reformer', 'reformer', 'Salma', 300, 3, true),   -- C_OPEN
