@@ -8,6 +8,7 @@
 - **Not yet:** real payments (demo only), automatic WhatsApp sending, reminders, recurring classes, real owner accounts, return-visit tracking, Arabic.
 - **Real-user status:** Phase 1 real-owner run and Phase 2 pilot not yet run (see `evidence-log/user-feedback.md`, Round 2).
 
+
 *Behaviours here, tasks in each feature's `plan.md`. Phase 0 and 1 in detail, later phases in outline. Each phase ends in validation, and a failed validation can stop or redirect the roadmap.*
 
 ## Phase 0 — Prove the barrier (now to Session 15)
@@ -23,6 +24,7 @@
 **If it had failed:** commitment isn't the barrier. The decline reasons pick the pivot: price, certainty of a spot, or trust in the coach (`experiment-card.md`, decision rule).
 
 ## Phase 1 — First Working Skeleton: off-peak seat booking (Sessions 16–21) · **built 27 Nov, real-owner run pending**
+**Behaviour:** an owner releases chosen off-peak seats; a new goer books one from a link with no package; the place is confirmed instantly; the studio marks who attended; the owner sees how many attendees were new.
 **Feature spec (split 27 Nov 2026 into three end-to-end sub-features):**
 1. `specs/2026-11-27-seat-release-and-member-list/` (R1, R2)
 2. `specs/2026-11-27-newcomer-booking/` (R3–R6)
