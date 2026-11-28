@@ -155,3 +155,27 @@
 - Whether owners will commit a real class on a real date (all five answers are stated intent), and whether they'd choose this over their own discovery packs.
 - Whether G1, G2, G5, G7 and Owners A–D are in our target cities.
 - Whether owners who already sell single classes online (Owner F) need us at all, or only need awareness.
+
+
+---
+
+## 6. Round 2: real use of the skeleton (to run before 30 Nov 23:59)
+*Rubric: two testing rounds, at least 3 real people in one, with a retest. Round 1 = interviews + A/B reservation test (sections 1–4). Round 2 = real people using the built skeleton. Fill in only what actually happens; leave a row empty rather than estimate.*
+
+### Plan
+| Who | Task | Pass (from `validation.md`) |
+|---|---|---|
+| 1 owner (Owner D or E, or a studio contact) | Release seats for one real class on their phone, without help | Done in under 2 min; would do it again (T2, U1) |
+| At least 3 new goers | Book from the link | Booked in under 1 min (T3); confirmation understood |
+| Same owner | Mark who came, read the summary | Can say how many newcomers came without asking (U3) |
+| 1 regular (member) | Try the link | Refused politely; did not feel insulted |
+
+### Results
+| Date | Participant (code) | Task | What happened (OBSERVED / REPORTED) | Pass? | Change made |
+|---|---|---|---|---|---|
+| | | | | | |
+
+### Retest after changes
+| Date | Change retested | Participant | Result |
+|---|---|---|---|
+| | | | |
