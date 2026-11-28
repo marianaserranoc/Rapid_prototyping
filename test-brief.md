@@ -39,7 +39,7 @@ A fake-door test: a real-looking booking page for a class that doesn't exist, us
 2. Alternate A/B in order of contact and **log the arm before sending**.
 3. Each person taps **Reserve my spot** (enters first name) or **Not for me** (ticks reasons: price · having to commit/buy a pack · not sure I'd get a spot · don't know the coach · the time · prefer my gym · other).
 4. The page sends a pre-filled WhatsApp message to the team test number (removed from the repo on 27 Nov 2026) ending in **ref. S1 (A)** or **ref. S2 (B)**.
-5. 5. The team replies straight away: it was a student test, nothing was booked or charged, and could they send a **1-minute voice note** on why they said yes or no.
+5. The team replies straight away: it was a student test, nothing was booked or charged, and could they send a **1-minute voice note** on why they said yes or no.
 6. Anyone who doesn't reply counts as "did not reserve".
 
 ### Metric and rule (set before testing)
