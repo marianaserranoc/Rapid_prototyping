@@ -10,6 +10,8 @@
 | Hosting | GitHub Pages | 0 MAD | Public repo |
 | Confirmation message | Goer sends to her own WhatsApp | 0 MAD | Automatic WhatsApp API would add a per-message fee: price it before switching |
 | Payments | Pay at the studio; card step is a demo | 0 MAD | Real card payments (CMI or an aggregator) add a per-transaction fee: get quotes before the decision in `decision-log.md` |
+| Confirmation emails | Brevo free plan | 0 MAD up to 300/day | Paid plans above that |
+| WhatsApp | Meta Cloud API test number | 0 MAD | Production: Meta per-conversation pricing for utility templates in Morocco: check current rates |
 | Map tiles | CARTO basemaps (OpenStreetMap data) | 0 MAD | Free for low traffic; check terms before launch |
 | AI at run time | None: no AI in the core flow (`tech-stack.md`, AI Fit Decision) | 0 MAD | By design |
 
