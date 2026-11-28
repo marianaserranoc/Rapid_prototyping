@@ -1,0 +1,323 @@
+{
+  "when": "2026-11-28 11:07 UTC",
+  "commit": "f74a73b",
+  "passed": 45,
+  "total": 45,
+  "results": [
+    {
+      "id": "GT-A01",
+      "req": "R1",
+      "what": "Owner releases 3 seats at 300 MAD",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-A01b",
+      "req": "R1",
+      "what": "Wrong PIN cannot release seats",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-A02",
+      "req": "R1",
+      "what": "Price shown and confirmed equals the owner's figure exactly",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-A03",
+      "req": "R1",
+      "what": "Withdraw keeps booked seat, drops unbooked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-B01",
+      "req": "R3",
+      "what": "New number books with no package or payment step",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-B02",
+      "req": "R5",
+      "what": "4th booking on 3 seats refused; class full",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-B03",
+      "req": "R5",
+      "what": "Two people book the last seat at the same moment (20 runs)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-B04",
+      "req": "R4, R6",
+      "what": "Confirmation has address, time and cancellation rule",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-B05",
+      "req": "R3",
+      "what": "Missing name or phone refused, nothing saved",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-B06",
+      "req": "R6",
+      "what": "Cancel reopens the seat",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-B07",
+      "req": "R5",
+      "what": "Same phone cannot book the same class twice",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-B08",
+      "req": "Privacy",
+      "what": "Public class data never exposes goers' names or phones",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C01",
+      "req": "R7",
+      "what": "Mark a no-show as attended",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C02",
+      "req": "R7",
+      "what": "Correct attended to no-show",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C03",
+      "req": "R8",
+      "what": "Weekly report matches hand count, including revenue from attended bookings",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C05",
+      "req": "R8",
+      "what": "Cancelled bookings excluded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C06",
+      "req": "R7",
+      "what": "Another studio's PIN cannot mark attendance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D01",
+      "req": "R9",
+      "what": "Listed open class appears on the map with its studio location",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D02",
+      "req": "R9",
+      "what": "Class the owner took off the map stays off (link only)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D03",
+      "req": "R9, R5",
+      "what": "Full class disappears from the map",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D04",
+      "req": "R9, R1",
+      "what": "Withdrawn class disappears from the map",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D05",
+      "req": "R9",
+      "what": "Past classes, classes beyond the window, and studios without a location are not shown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D06",
+      "req": "R9, Privacy",
+      "what": "Map data never exposes goers' names or phones",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D07",
+      "req": "R9, R2",
+      "what": "City filter returns only that city",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D09",
+      "req": "R9",
+      "what": "Wrong PIN cannot put a class on the map",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D08",
+      "req": "R9, R1",
+      "what": "New classes are on the map by default; the owner can take one off",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-D10",
+      "req": "R9",
+      "what": "Category filter returns only that category",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-B10",
+      "req": "Anyone can book (v2)",
+      "what": "Former member numbers can now book like anyone else",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-E01",
+      "req": "R11",
+      "what": "Owner signs up with the invite code and can log in",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-E02",
+      "req": "R11",
+      "what": "Wrong invite code cannot create a studio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-E03",
+      "req": "R11",
+      "what": "PIN must be 6–10 digits",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-E04",
+      "req": "R12, R9",
+      "what": "Owner sets the studio location; its classes then appear on the map",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-E05",
+      "req": "R12",
+      "what": "Location outside Morocco refused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-E06",
+      "req": "R12",
+      "what": "Another studio's PIN cannot edit the profile",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-F01",
+      "req": "R13",
+      "what": "Valid 3-row file: check only, nothing saved yet",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-F02",
+      "req": "R13, R9",
+      "what": "Valid file imported: all rows saved, shown on the map unless 'no'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-F03",
+      "req": "R13",
+      "what": "One bad row: error names row and field; nothing is saved (all or nothing)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-F04",
+      "req": "R13",
+      "what": "Same class twice in the file is flagged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-F05",
+      "req": "R13",
+      "what": "Past date, bad time, unknown category, bad seats are each flagged",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-F06",
+      "req": "R13",
+      "what": "More than 200 rows refused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-F07",
+      "req": "R13",
+      "what": "Wrong PIN cannot import",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-G01",
+      "req": "R10",
+      "what": "Demo card payment is recorded and the owner sees it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-G02",
+      "req": "R10",
+      "what": "Unknown payment method refused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-G03",
+      "req": "R10, Security",
+      "what": "No card number, CVC or expiry is ever sent to or stored by the server",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-G04",
+      "req": "My bookings",
+      "what": "A booking is found by its private token; an unknown token returns nothing",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
