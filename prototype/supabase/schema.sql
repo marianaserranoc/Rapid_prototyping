@@ -1,20 +1,22 @@
--- Daba prototype: database schema, version 2 (28 Nov 2026)
--- Specs: specs/2026-11-27-*/ and specs/2026-11-28-*/  ·  Rules: AGENTS.md
+-- Daba prototype: database schema, version 3 (28 Nov 2026)
+-- Specs: specs/2026-11-2*/  ·  Rules: AGENTS.md  ·  Decisions: specs/decision-log.md
 --
--- Security model: Row Level Security is ON for every table with NO policies, so the public
--- (anon) key cannot read or write any table directly. Pages can only call the functions below.
--- Owner functions need the studio PIN (stored as a bcrypt hash). Owner sign-up needs an invite code.
--- Run: paste into the Supabase SQL editor. Undo: prototype/supabase/undo.sql.
+-- SAFE TO RE-RUN: on a fresh project it creates everything; on an existing Daba database (v1/v2) it
+-- upgrades in place and KEEPS all studios, classes and bookings.
 --
--- v2 changes (team decisions, 28 Nov): the newcomers-only rule and member list were removed (anyone can
--- book); classes have a category and duration; a demo payment choice is recorded (no card data is ever
--- sent or stored); owners can sign up, edit their studio and import classes from Excel.
+-- Security model:
+--   * Row Level Security is ON for every table with NO policies: the publishable key cannot read or
+--     write any table directly. Pages can only call the functions below.
+--   * Accounts are Supabase Auth users (email + password). Owner functions check auth.uid() against
+--     studio.owner_id; goers see only their own bookings. Creating a studio needs the invite code.
+--   * Confirmations are sent by the Edge Function `notify` (supabase/functions/notify), triggered by a
+--     Database Webhook on the booking table. Secrets live in Supabase, never in this repository.
 
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 
--- ---------- Tables ----------
-create table if not exists app_setting (               -- e.g. the owner invite code (hashed)
+-- ---------- Tables (create, or upgrade in place) ----------
+create table if not exists app_setting (
   key        text primary key,
   value_hash text not null
 );
@@ -24,14 +26,18 @@ create table if not exists studio (
   name              text not null check (length(name) between 2 and 80),
   address           text not null check (length(address) between 3 and 160),
   city              text not null default 'Casablanca' check (city in ('Casablanca','Rabat')),
-  lat               double precision check (lat between 27 and 36),     -- Morocco
+  lat               double precision check (lat between 27 and 36),
   lng               double precision check (lng between -14 and -1),
   cancellation_rule text not null default 'Free cancellation up to 3 hours before class.' check (length(cancellation_rule) <= 200),
-  owner_pin_hash    text not null,
+  owner_pin_hash    text,
   created_at        timestamptz not null default now()
 );
+alter table studio add column if not exists owner_id uuid references auth.users(id) on delete set null;
+alter table studio add column if not exists notify_email boolean not null default true;
+alter table studio alter column owner_pin_hash drop not null;            -- v3: PINs replaced by accounts
+create index if not exists studio_owner on studio(owner_id);
 
-create table if not exists released_class (            -- R1
+create table if not exists released_class (
   id             uuid primary key default gen_random_uuid(),
   studio_id      uuid not null references studio(id) on delete cascade,
   starts_at      timestamptz not null,
@@ -40,55 +46,92 @@ create table if not exists released_class (            -- R1
                  check (category in ('reformer','pilates','yoga','barre','boxing','hyrox','dance','other')),
   class_type     text not null check (length(class_type) between 2 and 60),
   instructor     text not null check (length(instructor) between 1 and 60),
-  price_mad      numeric(8,2) not null check (price_mad > 0 and price_mad <= 5000),  -- owner's figure, never changed by code
+  price_mad      numeric(8,2) not null check (price_mad > 0 and price_mad <= 5000),
   seats_released int not null check (seats_released between 0 and 50),
   status         text not null default 'open' check (status in ('open','withdrawn')),
-  listed         boolean not null default true   -- R9: owner can take a class off the public map
+  listed         boolean not null default true
 );
 
-create table if not exists booking (                   -- R3–R8
+create table if not exists booking (
   id           uuid primary key default gen_random_uuid(),
   class_id     uuid not null references released_class(id) on delete cascade,
   first_name   text not null,
   phone        text not null,
-  payment      text not null default 'studio' check (payment in ('studio','card_demo')),  -- R10
+  payment      text not null default 'studio' check (payment in ('studio','card_demo')),
   status       text not null default 'booked' check (status in ('booked','cancelled','attended','no_show')),
   booked_at    timestamptz not null default now(),
   cancel_token uuid not null default gen_random_uuid()
 );
-create unique index if not exists one_active_booking_per_phone
-  on booking (class_id, phone) where status <> 'cancelled';           -- GT-B07
+alter table booking add column if not exists user_id uuid references auth.users(id) on delete set null;  -- v3: goer account (optional)
+alter table booking add column if not exists email text check (email is null or email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$');
+create unique index if not exists one_active_booking_per_phone on booking (class_id, phone) where status <> 'cancelled';
+create index if not exists booking_user on booking(user_id);
 
-alter table app_setting    enable row level security;
-alter table studio         enable row level security;
-alter table released_class enable row level security;
-alter table booking        enable row level security;
--- No policies on purpose: direct table access is denied to anon/authenticated.
+create table if not exists profile (                       -- v3: goer details, one per account
+  id         uuid primary key references auth.users(id) on delete cascade,
+  first_name text check (first_name is null or length(first_name) between 1 and 40),
+  phone      text,
+  updated_at timestamptz not null default now()
+);
 
--- ---------- Helpers (not callable by the public) ----------
-create or replace function normalize_phone(p text) returns text
+create table if not exists notification_log (              -- v3: every message the system sends (R15)
+  id         bigint generated always as identity primary key,
+  booking_id uuid references booking(id) on delete cascade,
+  event      text not null,          -- booked / cancelled
+  audience   text not null,          -- goer / owner
+  channel    text not null,          -- email / whatsapp
+  status     text not null,          -- sent / skipped / failed
+  detail     text,
+  created_at timestamptz not null default now()
+);
+
+-- Legacy v1/v2 table: drop if it still exists (newcomers rule removed 28 Nov)
+drop table if exists member cascade;
+
+alter table app_setting      enable row level security;
+alter table studio           enable row level security;
+alter table released_class   enable row level security;
+alter table booking          enable row level security;
+alter table profile          enable row level security;
+alter table notification_log enable row level security;
+-- No policies on purpose: direct table access is denied to anon and authenticated users.
+
+-- ---------- Remove every previous version of the functions (signatures changed in v3) ----------
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('normalize_phone','seats_taken','owner_ok','class_json','get_class',
+             'list_open_classes','check_offer','book_seat','my_booking','my_bookings','cancel_booking','owner_signup','create_studio',
+             'my_studios','my_profile','save_profile','owner_studio','owner_update_studio','owner_release','owner_import_classes',
+             'owner_withdraw','owner_set_listed','owner_member','owner_classes','owner_bookings','owner_mark','owner_summary',
+             'notification_payload','log_notification')
+  loop execute 'drop function if exists ' || f.sig || ' cascade'; end loop;
+end $$;
+
+-- ---------- Helpers (not callable from the web) ----------
+create function normalize_phone(p text) returns text
 language plpgsql immutable as $$
 declare d text;
 begin
   if p is null then return null; end if;
   d := regexp_replace(p, '[^0-9]', '', 'g');
   if d like '00%' then d := substr(d, 3); end if;
-  if length(d) = 10 and d like '0%' then d := '212' || substr(d, 2); end if;  -- 06… → 2126…
+  if length(d) = 10 and d like '0%' then d := '212' || substr(d, 2); end if;
   if length(d) < 9 or length(d) > 15 then return null; end if;
   return d;
 end $$;
 
-create or replace function seats_taken(p_class uuid) returns int
+create function seats_taken(p_class uuid) returns int
 language sql stable as $$
   select count(*)::int from booking where class_id = p_class and status <> 'cancelled'
 $$;
 
-create or replace function owner_ok(p_studio uuid, p_pin text) returns boolean
-language sql stable security definer set search_path = public, extensions as $$
-  select exists (select 1 from studio where id = p_studio and owner_pin_hash = crypt(p_pin, owner_pin_hash))
+-- Owner check: the signed-in account owns this studio.
+create function owner_ok(p_studio uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and exists (select 1 from studio where id = p_studio and owner_id = auth.uid())
 $$;
 
-create or replace function class_json(c released_class, s studio) returns json
+create function class_json(c released_class, s studio) returns json
 language sql stable set search_path = public as $$
   select json_build_object(
     'id', c.id, 'starts_at', c.starts_at, 'duration_min', c.duration_min, 'category', c.category,
@@ -98,9 +141,8 @@ language sql stable set search_path = public as $$
     'cancellation_rule', s.cancellation_rule)
 $$;
 
--- ---------- Public functions (classes app) ----------
--- One class: no personal data (GT-B08).
-create or replace function get_class(p_class uuid) returns json
+-- ---------- Public functions (anyone, signed in or not) ----------
+create function get_class(p_class uuid) returns json
 language sql stable security definer set search_path = public as $$
   select (class_json(c, s)::jsonb || jsonb_build_object('status',
             case when c.status = 'withdrawn' then 'withdrawn'
@@ -110,8 +152,7 @@ language sql stable security definer set search_path = public as $$
   from released_class c join studio s on s.id = c.studio_id where c.id = p_class
 $$;
 
--- R9: open classes for the Explore list and map.
-create or replace function list_open_classes(p_city text default null, p_days int default 7, p_category text default null) returns json
+create function list_open_classes(p_city text default null, p_days int default 7, p_category text default null) returns json
 language sql stable security definer set search_path = public as $$
   select coalesce(json_agg(class_json(c, s) order by c.starts_at), '[]'::json)
   from released_class c join studio s on s.id = c.studio_id
@@ -123,44 +164,48 @@ language sql stable security definer set search_path = public as $$
     and (p_category is null or c.category = p_category)
 $$;
 
--- R3, R4, R5, R6, R10: book one class; atomic seat check; payment choice recorded (no card data).
-create or replace function book_seat(p_class uuid, p_first_name text, p_phone text, p_payment text default 'studio') returns json
+-- R3–R6, R10, R16: book one class. Signed in → linked to the account and its email; guest → optional email.
+create function book_seat(p_class uuid, p_first_name text, p_phone text, p_payment text default 'studio', p_email text default null) returns json
 language plpgsql volatile security definer set search_path = public as $$
-declare ph text := normalize_phone(p_phone); c released_class; s studio; b booking;
+declare ph text := normalize_phone(p_phone); c released_class; s studio; b booking; em text;
 begin
   if coalesce(trim(p_first_name), '') = '' or length(trim(p_first_name)) > 40 then
     return json_build_object('ok', false, 'code', 'missing_name'); end if;
   if ph is null then return json_build_object('ok', false, 'code', 'invalid_phone'); end if;
   if coalesce(p_payment, 'studio') not in ('studio','card_demo') then
     return json_build_object('ok', false, 'code', 'bad_payment'); end if;
-  -- Lock the class row: concurrent bookings for the same class queue here (R5, GT-B03).
-  select * into c from released_class where id = p_class for update;
+  em := lower(nullif(trim(coalesce(p_email, '')), ''));
+  if em is null and auth.uid() is not null then select lower(email) into em from auth.users where id = auth.uid(); end if;
+  if em is not null and em !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return json_build_object('ok', false, 'code', 'invalid_email'); end if;
+  select * into c from released_class where id = p_class for update;      -- concurrent bookings queue here (R5)
   if not found then return json_build_object('ok', false, 'code', 'not_found'); end if;
   if c.status <> 'open' then return json_build_object('ok', false, 'code', 'withdrawn'); end if;
   if c.starts_at <= now() then return json_build_object('ok', false, 'code', 'past'); end if;
   if exists (select 1 from booking where class_id = c.id and phone = ph and status <> 'cancelled') then
-    return json_build_object('ok', false, 'code', 'already_booked');
-  end if;
+    return json_build_object('ok', false, 'code', 'already_booked'); end if;
   if seats_taken(c.id) >= c.seats_released then return json_build_object('ok', false, 'code', 'full'); end if;
 
-  insert into booking (class_id, first_name, phone, payment)
-  values (c.id, trim(p_first_name), ph, coalesce(p_payment, 'studio')) returning * into b;
+  insert into booking (class_id, first_name, phone, payment, user_id, email)
+  values (c.id, trim(p_first_name), ph, coalesce(p_payment, 'studio'), auth.uid(), em) returning * into b;
+  if auth.uid() is not null then          -- remember details for next time
+    insert into profile (id, first_name, phone) values (auth.uid(), b.first_name, ph)
+    on conflict (id) do update set first_name = excluded.first_name, phone = excluded.phone, updated_at = now();
+  end if;
   select * into s from studio where id = c.studio_id;
   return json_build_object('ok', true, 'code', 'booked', 'booking_id', b.id, 'cancel_token', b.cancel_token,
-    'confirmation', (class_json(c, s)::jsonb || jsonb_build_object('first_name', b.first_name, 'payment', b.payment))::json);
+    'confirmation', (class_json(c, s)::jsonb || jsonb_build_object('first_name', b.first_name, 'payment', b.payment,
+                     'email', b.email))::json);
 end $$;
 
--- My bookings: status of one booking, by its private token.
-create or replace function my_booking(p_token uuid) returns json
+create function my_booking(p_token uuid) returns json
 language sql stable security definer set search_path = public as $$
   select (class_json(c, s)::jsonb || jsonb_build_object('status', b.status, 'payment', b.payment,
-          'first_name', b.first_name))::json
+          'first_name', b.first_name, 'token', b.cancel_token))::json
   from booking b join released_class c on c.id = b.class_id join studio s on s.id = c.studio_id
   where b.cancel_token = p_token
 $$;
 
--- R6: cancel from the ticket; seat reopens.
-create or replace function cancel_booking(p_token uuid) returns json
+create function cancel_booking(p_token uuid) returns json
 language plpgsql volatile security definer set search_path = public as $$
 declare n int;
 begin
@@ -169,57 +214,93 @@ begin
   return json_build_object('ok', n = 1, 'code', case when n = 1 then 'cancelled' else 'not_found' end);
 end $$;
 
--- ---------- Owner functions ----------
--- R11: sign up a studio with the invite code the team gives to pilot owners.
-create or replace function owner_signup(p_invite text, p_name text, p_address text, p_city text, p_pin text) returns json
+-- ---------- Signed-in goer ----------
+create function my_profile() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('ok', auth.uid() is not null,
+    'email', (select email from auth.users where id = auth.uid()),
+    'first_name', p.first_name, 'phone', p.phone)
+  from (select 1) x left join profile p on p.id = auth.uid()
+$$;
+
+create function save_profile(p_first_name text, p_phone text) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare ph text := normalize_phone(p_phone);
+begin
+  if auth.uid() is null then return json_build_object('ok', false, 'code', 'not_signed_in'); end if;
+  if coalesce(trim(p_first_name), '') = '' or length(trim(p_first_name)) > 40 then return json_build_object('ok', false, 'code', 'missing_name'); end if;
+  if p_phone is not null and trim(p_phone) <> '' and ph is null then return json_build_object('ok', false, 'code', 'invalid_phone'); end if;
+  insert into profile (id, first_name, phone) values (auth.uid(), trim(p_first_name), ph)
+  on conflict (id) do update set first_name = excluded.first_name, phone = excluded.phone, updated_at = now();
+  return json_build_object('ok', true, 'code', 'saved');
+end $$;
+
+-- Bookings of the signed-in goer, on any device (R16).
+create function my_bookings() returns json
+language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg((class_json(c, s)::jsonb || jsonb_build_object('status', b.status, 'payment', b.payment,
+           'first_name', b.first_name, 'token', b.cancel_token))::json order by c.starts_at desc), '[]'::json)
+  from booking b join released_class c on c.id = b.class_id join studio s on s.id = c.studio_id
+  where auth.uid() is not null and b.user_id = auth.uid()
+$$;
+
+-- ---------- Signed-in owner ----------
+-- R11: an account creates its studio with the invite code the team gives to pilot studios.
+create function create_studio(p_invite text, p_name text, p_address text, p_city text) returns json
 language plpgsql volatile security definer set search_path = public, extensions as $$
 declare sid uuid;
 begin
+  if auth.uid() is null then return json_build_object('ok', false, 'code', 'not_signed_in'); end if;
   if not exists (select 1 from app_setting where key = 'owner_invite' and value_hash = crypt(coalesce(p_invite,''), value_hash)) then
     return json_build_object('ok', false, 'code', 'bad_invite'); end if;
-  if coalesce(p_pin, '') !~ '^[0-9]{6,10}$' then return json_build_object('ok', false, 'code', 'weak_pin'); end if;
+  if (select count(*) from studio where owner_id = auth.uid()) >= 3 then return json_build_object('ok', false, 'code', 'too_many_studios'); end if;
   if length(trim(coalesce(p_name,''))) < 2 then return json_build_object('ok', false, 'code', 'missing_name'); end if;
   if length(trim(coalesce(p_address,''))) < 3 then return json_build_object('ok', false, 'code', 'missing_address'); end if;
   if p_city not in ('Casablanca','Rabat') then return json_build_object('ok', false, 'code', 'bad_city'); end if;
-  insert into studio (name, address, city, owner_pin_hash)
-  values (trim(p_name), trim(p_address), p_city, crypt(p_pin, gen_salt('bf'))) returning id into sid;
+  insert into studio (name, address, city, owner_id) values (trim(p_name), trim(p_address), p_city, auth.uid()) returning id into sid;
   return json_build_object('ok', true, 'code', 'created', 'studio_id', sid);
 end $$;
 
-create or replace function owner_studio(p_studio uuid, p_pin text) returns json
+create function my_studios() returns json
+language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(json_build_object('id', id, 'name', name, 'city', city) order by created_at), '[]'::json)
+  from studio where auth.uid() is not null and owner_id = auth.uid()
+$$;
+
+create function owner_studio(p_studio uuid) returns json
 language plpgsql stable security definer set search_path = public as $$
 declare s studio;
 begin
-  if not owner_ok(p_studio, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if not owner_ok(p_studio) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   select * into s from studio where id = p_studio;
   return json_build_object('ok', true, 'studio', json_build_object('id', s.id, 'name', s.name, 'address', s.address,
-    'city', s.city, 'lat', s.lat, 'lng', s.lng, 'cancellation_rule', s.cancellation_rule));
+    'city', s.city, 'lat', s.lat, 'lng', s.lng, 'cancellation_rule', s.cancellation_rule, 'notify_email', s.notify_email,
+    'owner_email', (select email from auth.users where id = s.owner_id)));
 end $$;
 
--- R12: owner edits studio profile, including the map location.
-create or replace function owner_update_studio(p_studio uuid, p_pin text, p_name text, p_address text, p_city text,
-  p_lat double precision, p_lng double precision, p_cancellation_rule text) returns json
+create function owner_update_studio(p_studio uuid, p_name text, p_address text, p_city text,
+  p_lat double precision, p_lng double precision, p_cancellation_rule text, p_notify_email boolean default true) returns json
 language plpgsql volatile security definer set search_path = public as $$
 begin
-  if not owner_ok(p_studio, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if not owner_ok(p_studio) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   if p_city not in ('Casablanca','Rabat') then return json_build_object('ok', false, 'code', 'bad_city'); end if;
   if p_lat is not null and (p_lat not between 27 and 36 or p_lng not between -14 and -1) then
     return json_build_object('ok', false, 'code', 'bad_location'); end if;
   if length(trim(coalesce(p_name,''))) < 2 or length(trim(coalesce(p_address,''))) < 3 then
     return json_build_object('ok', false, 'code', 'missing_name'); end if;
   update studio set name = trim(p_name), address = trim(p_address), city = p_city, lat = p_lat, lng = p_lng,
-    cancellation_rule = coalesce(nullif(trim(p_cancellation_rule), ''), cancellation_rule)
+    cancellation_rule = coalesce(nullif(trim(p_cancellation_rule), ''), cancellation_rule),
+    notify_email = coalesce(p_notify_email, true)
   where id = p_studio;
   return json_build_object('ok', true, 'code', 'saved');
 end $$;
 
-create or replace function owner_release(p_studio uuid, p_pin text, p_starts_at timestamptz,
-  p_class_type text, p_instructor text, p_price_mad numeric, p_seats int, p_listed boolean default true,
-  p_category text default 'other', p_duration_min int default 50) returns json
+create function owner_release(p_studio uuid, p_starts_at timestamptz, p_class_type text, p_instructor text,
+  p_price_mad numeric, p_seats int, p_listed boolean default true, p_category text default 'other', p_duration_min int default 50) returns json
 language plpgsql volatile security definer set search_path = public as $$
 declare cid uuid;
 begin
-  if not owner_ok(p_studio, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if not owner_ok(p_studio) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   if p_price_mad is null or p_price_mad <= 0 or p_price_mad > 5000 then return json_build_object('ok', false, 'code', 'invalid_price'); end if;
   if p_seats is null or p_seats < 1 or p_seats > 50 then return json_build_object('ok', false, 'code', 'invalid_seats'); end if;
   if p_starts_at is null or p_starts_at <= now() then return json_build_object('ok', false, 'code', 'past'); end if;
@@ -234,15 +315,14 @@ begin
   return json_build_object('ok', true, 'code', 'released', 'class_id', cid);
 end $$;
 
--- R13: import a schedule from Excel/CSV. Rows arrive as JSON (the page parses the file).
--- Every row is validated; with p_commit = true, all rows are saved only if none has an error.
-create or replace function owner_import_classes(p_studio uuid, p_pin text, p_rows jsonb, p_commit boolean default false) returns json
+-- R13: import a schedule (rows parsed from Excel/CSV in the page). All rows saved, or none.
+create function owner_import_classes(p_studio uuid, p_rows jsonb, p_commit boolean default false) returns json
 language plpgsql volatile security definer set search_path = public as $$
 declare r jsonb; i int := 0; errs jsonb := '[]'::jsonb; ok_rows jsonb := '[]'::jsonb;
         d date; tm time; ts timestamptz; price numeric; seats int; dur int; cat text; typ text; coach text; listed boolean;
         seen text[] := '{}'; k text; row_errs jsonb;
 begin
-  if not owner_ok(p_studio, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if not owner_ok(p_studio) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   if jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) = 0 then return json_build_object('ok', false, 'code', 'empty'); end if;
   if jsonb_array_length(p_rows) > 200 then return json_build_object('ok', false, 'code', 'too_many_rows'); end if;
   for r in select * from jsonb_array_elements(p_rows) loop
@@ -282,7 +362,6 @@ begin
                                                'dur', dur, 'cat', cat, 'listed', listed);
     else errs := errs || row_errs; end if;
   end loop;
-
   if p_commit and jsonb_array_length(errs) = 0 then
     insert into released_class (studio_id, starts_at, class_type, instructor, price_mad, seats_released, listed, category, duration_min)
     select p_studio, (x->>'ts')::timestamptz, x->>'typ', x->>'coach', (x->>'price')::numeric, (x->>'seats')::int,
@@ -295,33 +374,31 @@ begin
     'errors', errs);
 end $$;
 
--- R1: withdraw unbooked seats; booked seats are kept (GT-A03).
-create or replace function owner_withdraw(p_class uuid, p_pin text) returns json
+create function owner_withdraw(p_class uuid) returns json
 language plpgsql volatile security definer set search_path = public as $$
 declare c released_class; taken int;
 begin
   select * into c from released_class where id = p_class for update;
-  if not found or not owner_ok(c.studio_id, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if not found or not owner_ok(c.studio_id) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   taken := seats_taken(c.id);
   update released_class set seats_released = taken, status = 'withdrawn' where id = c.id;
   return json_build_object('ok', true, 'code', 'withdrawn', 'seats_kept', taken, 'seats_withdrawn', c.seats_released - taken);
 end $$;
 
--- R9: owner shows or hides one class on the public map.
-create or replace function owner_set_listed(p_class uuid, p_pin text, p_listed boolean) returns json
+create function owner_set_listed(p_class uuid, p_listed boolean) returns json
 language plpgsql volatile security definer set search_path = public as $$
 declare c released_class;
 begin
   select * into c from released_class where id = p_class;
-  if not found or not owner_ok(c.studio_id, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if not found or not owner_ok(c.studio_id) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   update released_class set listed = coalesce(p_listed, false) where id = c.id;
   return json_build_object('ok', true, 'code', case when p_listed then 'listed' else 'unlisted' end);
 end $$;
 
-create or replace function owner_classes(p_studio uuid, p_pin text) returns json
+create function owner_classes(p_studio uuid) returns json
 language plpgsql stable security definer set search_path = public as $$
 begin
-  if not owner_ok(p_studio, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if not owner_ok(p_studio) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   return json_build_object('ok', true, 'classes', coalesce((
     select json_agg(json_build_object('id', c.id, 'starts_at', c.starts_at, 'duration_min', c.duration_min,
       'category', c.category, 'class_type', c.class_type, 'instructor', c.instructor, 'price_mad', c.price_mad,
@@ -330,38 +407,39 @@ begin
     from released_class c where c.studio_id = p_studio), '[]'::json));
 end $$;
 
--- Owner sees first names, the last 3 digits and the payment choice only (data minimisation).
-create or replace function owner_bookings(p_class uuid, p_pin text) returns json
+-- Owner sees first name, last 3 digits, payment choice and whether a confirmation went out.
+create function owner_bookings(p_class uuid) returns json
 language plpgsql stable security definer set search_path = public as $$
 declare c released_class;
 begin
   select * into c from released_class where id = p_class;
-  if not found or not owner_ok(c.studio_id, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if not found or not owner_ok(c.studio_id) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   return json_build_object('ok', true, 'bookings', coalesce((
     select json_agg(json_build_object('id', b.id, 'first_name', b.first_name, 'phone_end', right(b.phone, 3),
-      'payment', b.payment, 'status', b.status) order by b.booked_at)
+      'payment', b.payment, 'status', b.status, 'has_account', b.user_id is not null,
+      'confirmed_by', (select string_agg(distinct channel, ',') from notification_log n
+                       where n.booking_id = b.id and n.audience = 'goer' and n.status = 'sent'))
+      order by b.booked_at)
     from booking b where b.class_id = p_class and b.status <> 'cancelled'), '[]'::json));
 end $$;
 
--- R7: mark attended / no-show (correctable).
-create or replace function owner_mark(p_booking uuid, p_pin text, p_status text) returns json
+create function owner_mark(p_booking uuid, p_status text) returns json
 language plpgsql volatile security definer set search_path = public as $$
 declare sid uuid; cur text;
 begin
   select c.studio_id, b.status into sid, cur from booking b join released_class c on c.id = b.class_id where b.id = p_booking;
-  if sid is null or not owner_ok(sid, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if sid is null or not owner_ok(sid) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   if p_status not in ('attended','no_show') then return json_build_object('ok', false, 'code', 'bad_status'); end if;
   if cur = 'cancelled' then return json_build_object('ok', false, 'code', 'cancelled'); end if;
   update booking set status = p_status where id = p_booking;
   return json_build_object('ok', true, 'code', p_status);
 end $$;
 
--- R8: weekly report (Monday-start week containing p_day).
-create or replace function owner_summary(p_studio uuid, p_pin text, p_day date) returns json
+create function owner_summary(p_studio uuid, p_day date) returns json
 language plpgsql stable security definer set search_path = public as $$
 declare wk date := date_trunc('week', p_day)::date;
 begin
-  if not owner_ok(p_studio, p_pin) then return json_build_object('ok', false, 'code', 'bad_pin'); end if;
+  if not owner_ok(p_studio) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   return (
     with cls as (select * from released_class
                  where studio_id = p_studio and starts_at >= wk and starts_at < wk + 7),
@@ -382,6 +460,28 @@ begin
     from per);
 end $$;
 
+-- ---------- Server-only (Edge Function `notify`, service role) ----------
+-- R15: everything one confirmation needs, for one booking. Never callable from the web.
+create function notification_payload(p_booking uuid) returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'booking', json_build_object('id', b.id, 'first_name', b.first_name, 'phone', b.phone, 'email', b.email,
+                                 'payment', b.payment, 'status', b.status, 'token', b.cancel_token),
+    'class', json_build_object('id', c.id, 'class_type', c.class_type, 'instructor', c.instructor, 'starts_at', c.starts_at,
+                               'duration_min', c.duration_min, 'price_mad', c.price_mad, 'seats_left', greatest(c.seats_released - seats_taken(c.id), 0)),
+    'studio', json_build_object('id', s.id, 'name', s.name, 'address', s.address, 'lat', s.lat, 'lng', s.lng,
+                                'cancellation_rule', s.cancellation_rule, 'notify_email', s.notify_email,
+                                'owner_email', (select email from auth.users where id = s.owner_id)))
+  from booking b join released_class c on c.id = b.class_id join studio s on s.id = c.studio_id
+  where b.id = p_booking
+$$;
+
+create function log_notification(p_booking uuid, p_event text, p_audience text, p_channel text, p_status text, p_detail text) returns void
+language sql volatile security definer set search_path = public as $$
+  insert into notification_log (booking_id, event, audience, channel, status, detail)
+  values (p_booking, p_event, p_audience, p_channel, p_status, left(p_detail, 300))
+$$;
+
 -- ---------- Bounded permissions ----------
 revoke all on all tables in schema public from public;
 revoke execute on all functions in schema public from public;
@@ -389,13 +489,17 @@ do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
     revoke all on all tables in schema public from anon, authenticated;
     revoke execute on all functions in schema public from anon, authenticated;
-    grant execute on function
-      get_class(uuid), list_open_classes(text,int,text), book_seat(uuid,text,text,text), my_booking(uuid),
-      cancel_booking(uuid), owner_signup(text,text,text,text,text), owner_studio(uuid,text),
-      owner_update_studio(uuid,text,text,text,text,double precision,double precision,text),
-      owner_release(uuid,text,timestamptz,text,text,numeric,int,boolean,text,int),
-      owner_import_classes(uuid,text,jsonb,boolean), owner_withdraw(uuid,text), owner_set_listed(uuid,text,boolean),
-      owner_classes(uuid,text), owner_bookings(uuid,text), owner_mark(uuid,text,text), owner_summary(uuid,text,date)
-      to anon;
+    -- anyone (signed in or not)
+    grant execute on function get_class(uuid), list_open_classes(text,int,text), book_seat(uuid,text,text,text,text),
+      my_booking(uuid), cancel_booking(uuid) to anon, authenticated;
+    -- signed-in accounts only
+    grant execute on function my_profile(), save_profile(text,text), my_bookings(), create_studio(text,text,text,text),
+      my_studios(), owner_studio(uuid), owner_update_studio(uuid,text,text,text,double precision,double precision,text,boolean),
+      owner_release(uuid,timestamptz,text,text,numeric,int,boolean,text,int), owner_import_classes(uuid,jsonb,boolean),
+      owner_withdraw(uuid), owner_set_listed(uuid,boolean), owner_classes(uuid), owner_bookings(uuid),
+      owner_mark(uuid,text), owner_summary(uuid,date) to authenticated;
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function notification_payload(uuid), log_notification(uuid,text,text,text,text,text) to service_role;
   end if;
 end $$;
