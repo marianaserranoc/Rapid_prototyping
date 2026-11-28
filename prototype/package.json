@@ -1,0 +1,14 @@
+{
+  "name": "daba-skeleton",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-ground-truth.mjs",
+    "scan": "node tests/secret-scan.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "leaflet": "1.9",
+    "pg": "^8.13.0"
+  }
+}
