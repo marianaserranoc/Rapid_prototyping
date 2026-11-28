@@ -1,0 +1,1505 @@
+{
+ "about": "Ground-truth set v2 (28 Nov 2026). Each case runs on freshly loaded reference-data.sql. Expected answers were written from the specs before the code. Placeholders: $X/$Y/$Z studios, $C_* classes, $B* bookings, $saved.<name>.<field>, $DAYS+n / $DAYS-n = date n days from today (YYYY-MM-DD).",
+ "ids": {
+  "$X": "11111111-1111-1111-1111-111111111111",
+  "$Y": "22222222-2222-2222-2222-222222222222",
+  "$C_OPEN": "aaaaaaaa-0000-0000-0000-000000000001",
+  "$C_LAST": "aaaaaaaa-0000-0000-0000-000000000002",
+  "$C_Y": "aaaaaaaa-0000-0000-0000-000000000003",
+  "$C_PARTIAL": "aaaaaaaa-0000-0000-0000-000000000004",
+  "$W1": "aaaaaaaa-0000-0000-0000-000000000005",
+  "$W2": "aaaaaaaa-0000-0000-0000-000000000006",
+  "$B0": "bbbbbbbb-0000-0000-0000-000000000000",
+  "$B1": "bbbbbbbb-0000-0000-0000-000000000001",
+  "$B5": "bbbbbbbb-0000-0000-0000-000000000005",
+  "$C_FAR": "aaaaaaaa-0000-0000-0000-000000000007",
+  "$C_NOPIN": "aaaaaaaa-0000-0000-0000-000000000008",
+  "$Z": "33333333-3333-3333-3333-333333333333"
+ },
+ "cases": [
+  {
+   "id": "GT-A01",
+   "req": "R1",
+   "what": "Owner releases 3 seats at 300 MAD",
+   "steps": [
+    {
+     "call": "owner_release",
+     "args": [
+      "$X",
+      "123456",
+      "2030-01-08T11:00:00+01:00",
+      "Reformer",
+      "Salma",
+      300,
+      3
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "rel"
+    },
+    {
+     "call": "get_class",
+     "args": [
+      "$saved.rel.class_id"
+     ],
+     "expect": {
+      "status": "open",
+      "seats_left": 3,
+      "price_mad": 300
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-A01b",
+   "req": "R1",
+   "what": "Wrong PIN cannot release seats",
+   "steps": [
+    {
+     "call": "owner_release",
+     "args": [
+      "$X",
+      "0000",
+      "2030-01-08T11:00:00+01:00",
+      "Reformer",
+      "Salma",
+      300,
+      3
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_pin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-A02",
+   "req": "R1",
+   "what": "Price shown and confirmed equals the owner's figure exactly",
+   "steps": [
+    {
+     "call": "get_class",
+     "args": [
+      "$C_OPEN"
+     ],
+     "expect": {
+      "price_mad": 300
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655 44 33 22"
+     ],
+     "expect": {
+      "ok": true,
+      "confirmation": {
+       "price_mad": 300
+      }
+     }
+    },
+    {
+     "static": "no_price_update",
+     "expect": true
+    }
+   ]
+  },
+  {
+   "id": "GT-A03",
+   "req": "R1",
+   "what": "Withdraw keeps booked seat, drops unbooked",
+   "steps": [
+    {
+     "call": "owner_withdraw",
+     "args": [
+      "$C_PARTIAL",
+      "123456"
+     ],
+     "expect": {
+      "ok": true,
+      "seats_kept": 1,
+      "seats_withdrawn": 2
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_PARTIAL",
+      "Leila",
+      "0655443322"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "withdrawn"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-B01",
+   "req": "R3",
+   "what": "New number books with no package or payment step",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655443322"
+     ],
+     "expect": {
+      "ok": true,
+      "code": "booked"
+     }
+    },
+    {
+     "call": "get_class",
+     "args": [
+      "$C_OPEN"
+     ],
+     "expect": {
+      "seats_left": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-B02",
+   "req": "R5",
+   "what": "4th booking on 3 seats refused; class full",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "A",
+      "0650000001"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "B",
+      "0650000002"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "C",
+      "0650000003"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "D",
+      "0650000004"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "full"
+     }
+    },
+    {
+     "call": "get_class",
+     "args": [
+      "$C_OPEN"
+     ],
+     "expect": {
+      "status": "full",
+      "seats_left": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-B03",
+   "req": "R5",
+   "what": "Two people book the last seat at the same moment (20 runs)",
+   "concurrent": {
+    "call": "book_seat",
+    "args_list": [
+     [
+      "$C_LAST",
+      "P",
+      "0651111111"
+     ],
+     [
+      "$C_LAST",
+      "Q",
+      "0652222222"
+     ]
+    ],
+    "repeat": 20,
+    "expect_ok_count": 1
+   }
+  },
+  {
+   "id": "GT-B04",
+   "req": "R4, R6",
+   "what": "Confirmation has address, time and cancellation rule",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655443322"
+     ],
+     "expect": {
+      "ok": true,
+      "confirmation": {
+       "address": "1 Rue Test, Maarif, Casablanca",
+       "cancellation_rule": "Free cancellation up to 3 hours before class."
+      }
+     },
+     "expect_keys": [
+      "confirmation.starts_at"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-B05",
+   "req": "R3",
+   "what": "Missing name or phone refused, nothing saved",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "",
+      "0655443322"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "missing_name"
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      ""
+     ],
+     "expect": {
+      "ok": false,
+      "code": "invalid_phone"
+     }
+    },
+    {
+     "sql": "select count(*)::int as n from booking where class_id = 'aaaaaaaa-0000-0000-0000-000000000001'",
+     "expect": {
+      "n": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-B06",
+   "req": "R6",
+   "what": "Cancel reopens the seat",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_LAST",
+      "Leila",
+      "0655443322"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "bk"
+    },
+    {
+     "call": "get_class",
+     "args": [
+      "$C_LAST"
+     ],
+     "expect": {
+      "status": "full"
+     }
+    },
+    {
+     "call": "cancel_booking",
+     "args": [
+      "$saved.bk.cancel_token"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "get_class",
+     "args": [
+      "$C_LAST"
+     ],
+     "expect": {
+      "status": "open",
+      "seats_left": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-B07",
+   "req": "R5",
+   "what": "Same phone cannot book the same class twice",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655443322"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "+212 655 443 322"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "already_booked"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-B08",
+   "req": "Privacy",
+   "what": "Public class data never exposes goers' names or phones",
+   "steps": [
+    {
+     "call": "get_class",
+     "args": [
+      "$C_PARTIAL"
+     ],
+     "expect_absent_text": [
+      "Nadia",
+      "212611111111"
+     ]
+    },
+    {
+     "anon_select": "booking",
+     "expect": "denied"
+    }
+   ]
+  },
+  {
+   "id": "GT-C01",
+   "req": "R7",
+   "what": "Mark a no-show as attended",
+   "steps": [
+    {
+     "call": "owner_mark",
+     "args": [
+      "$B5",
+      "123456",
+      "attended"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "123456",
+      "2026-11-18"
+     ],
+     "expect": {
+      "totals": {
+       "attended": 4,
+       "no_show": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-C02",
+   "req": "R7",
+   "what": "Correct attended to no-show",
+   "steps": [
+    {
+     "call": "owner_mark",
+     "args": [
+      "$B1",
+      "123456",
+      "no_show"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "123456",
+      "2026-11-18"
+     ],
+     "expect": {
+      "totals": {
+       "attended": 2,
+       "no_show": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-C03",
+   "req": "R8",
+   "what": "Weekly report matches hand count, including revenue from attended bookings",
+   "steps": [
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "123456",
+      "2026-11-18"
+     ],
+     "expect": {
+      "totals": {
+       "released": 6,
+       "booked": 4,
+       "attended": 3,
+       "no_show": 1,
+       "revenue_mad": 900
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-C05",
+   "req": "R8",
+   "what": "Cancelled bookings excluded",
+   "steps": [
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "123456",
+      "2026-11-18"
+     ],
+     "expect": {
+      "classes": [
+       {
+        "booked": 2,
+        "attended": 2
+       },
+       {
+        "booked": 2
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-C06",
+   "req": "R7",
+   "what": "Another studio's PIN cannot mark attendance",
+   "steps": [
+    {
+     "call": "owner_mark",
+     "args": [
+      "$B5",
+      "567890",
+      "attended"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_pin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-D01",
+   "req": "R9",
+   "what": "Listed open class appears on the map with its studio location",
+   "steps": [
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_in": [
+      "$C_OPEN",
+      "$C_PARTIAL",
+      "$C_Y"
+     ],
+     "expect_item": {
+      "id": "$C_OPEN",
+      "match": {
+       "studio": "Studio Atlas (test)",
+       "lat": 33.5797,
+       "lng": -7.6347,
+       "price_mad": 300,
+       "seats_left": 3,
+       "category": "reformer",
+       "duration_min": 50
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-D02",
+   "req": "R9",
+   "what": "Class the owner took off the map stays off (link only)",
+   "steps": [
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_not_in": [
+      "$C_LAST"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-D03",
+   "req": "R9, R5",
+   "what": "Full class disappears from the map",
+   "steps": [
+    {
+     "call": "owner_set_listed",
+     "args": [
+      "$C_LAST",
+      "123456",
+      true
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_in": [
+      "$C_LAST"
+     ]
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_LAST",
+      "Leila",
+      "0655443322"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_not_in": [
+      "$C_LAST"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-D04",
+   "req": "R9, R1",
+   "what": "Withdrawn class disappears from the map",
+   "steps": [
+    {
+     "call": "owner_withdraw",
+     "args": [
+      "$C_PARTIAL",
+      "123456"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_not_in": [
+      "$C_PARTIAL"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-D05",
+   "req": "R9",
+   "what": "Past classes, classes beyond the window, and studios without a location are not shown",
+   "steps": [
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_not_in": [
+      "$W1",
+      "$W2",
+      "$C_FAR",
+      "$C_NOPIN"
+     ]
+    },
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      31
+     ],
+     "expect_ids_in": [
+      "$C_FAR"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-D06",
+   "req": "R9, Privacy",
+   "what": "Map data never exposes goers' names or phones",
+   "steps": [
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      31
+     ],
+     "expect_absent_text": [
+      "Nadia",
+      "212611111111",
+      "phone",
+      "first_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-D07",
+   "req": "R9, R2",
+   "what": "City filter returns only that city",
+   "steps": [
+    {
+     "call": "list_open_classes",
+     "args": [
+      "Rabat",
+      7
+     ],
+     "expect_ids_in": [
+      "$C_Y"
+     ],
+     "expect_ids_not_in": [
+      "$C_OPEN",
+      "$C_PARTIAL"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-D09",
+   "req": "R9",
+   "what": "Wrong PIN cannot put a class on the map",
+   "steps": [
+    {
+     "call": "owner_set_listed",
+     "args": [
+      "$C_LAST",
+      "567890",
+      true
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_pin"
+     }
+    },
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_not_in": [
+      "$C_LAST"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-D08",
+   "req": "R9, R1",
+   "what": "New classes are on the map by default; the owner can take one off",
+   "steps": [
+    {
+     "call": "owner_release",
+     "args": [
+      "$X",
+      "123456",
+      "$DAYS+5",
+      "Reformer",
+      "Salma",
+      300,
+      3
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "rel"
+    },
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_in": [
+      "$saved.rel.class_id"
+     ]
+    },
+    {
+     "call": "owner_set_listed",
+     "args": [
+      "$C_OPEN",
+      "123456",
+      false
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_not_in": [
+      "$C_OPEN"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-D10",
+   "req": "R9",
+   "what": "Category filter returns only that category",
+   "steps": [
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7,
+      "pilates"
+     ],
+     "expect_ids_in": [
+      "$C_PARTIAL"
+     ],
+     "expect_ids_not_in": [
+      "$C_OPEN",
+      "$C_Y"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "GT-B10",
+   "req": "Anyone can book (v2)",
+   "what": "Former member numbers can now book like anyone else",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Regular",
+      "0612345678"
+     ],
+     "expect": {
+      "ok": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-E01",
+   "req": "R11",
+   "what": "Owner signs up with the invite code and can log in",
+   "steps": [
+    {
+     "call": "owner_signup",
+     "args": [
+      "DABA-TEST-INVITE",
+      "Studio Nouveau",
+      "10 Rue Test, Maarif",
+      "Casablanca",
+      "246810"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "su"
+    },
+    {
+     "call": "owner_studio",
+     "args": [
+      "$saved.su.studio_id",
+      "246810"
+     ],
+     "expect": {
+      "ok": true,
+      "studio": {
+       "name": "Studio Nouveau",
+       "city": "Casablanca"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-E02",
+   "req": "R11",
+   "what": "Wrong invite code cannot create a studio",
+   "steps": [
+    {
+     "call": "owner_signup",
+     "args": [
+      "guess",
+      "Spam Studio",
+      "1 Rue X",
+      "Casablanca",
+      "246810"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_invite"
+     }
+    },
+    {
+     "sql": "select count(*)::int as n from studio where name = 'Spam Studio'",
+     "expect": {
+      "n": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-E03",
+   "req": "R11",
+   "what": "PIN must be 6–10 digits",
+   "steps": [
+    {
+     "call": "owner_signup",
+     "args": [
+      "DABA-TEST-INVITE",
+      "Studio Nouveau",
+      "10 Rue Test",
+      "Casablanca",
+      "1234"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "weak_pin"
+     }
+    },
+    {
+     "call": "owner_signup",
+     "args": [
+      "DABA-TEST-INVITE",
+      "Studio Nouveau",
+      "10 Rue Test",
+      "Casablanca",
+      "abcdef"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "weak_pin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-E04",
+   "req": "R12, R9",
+   "what": "Owner sets the studio location; its classes then appear on the map",
+   "steps": [
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_not_in": [
+      "$C_NOPIN"
+     ]
+    },
+    {
+     "call": "owner_update_studio",
+     "args": [
+      "$Z",
+      "999999",
+      "Studio Gauthier",
+      "3 Rue Test, Gauthier",
+      "Casablanca",
+      33.5899,
+      -7.6262,
+      ""
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "list_open_classes",
+     "args": [
+      null,
+      7
+     ],
+     "expect_ids_in": [
+      "$C_NOPIN"
+     ],
+     "expect_item": {
+      "id": "$C_NOPIN",
+      "match": {
+       "studio": "Studio Gauthier",
+       "lat": 33.5899
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-E05",
+   "req": "R12",
+   "what": "Location outside Morocco refused",
+   "steps": [
+    {
+     "call": "owner_update_studio",
+     "args": [
+      "$Z",
+      "999999",
+      "Studio Gauthier",
+      "3 Rue Test",
+      "Casablanca",
+      40.41,
+      -3.7,
+      ""
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_location"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-E06",
+   "req": "R12",
+   "what": "Another studio's PIN cannot edit the profile",
+   "steps": [
+    {
+     "call": "owner_update_studio",
+     "args": [
+      "$Z",
+      "123456",
+      "Hijacked",
+      "3 Rue Test",
+      "Casablanca",
+      33.58,
+      -7.63,
+      ""
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_pin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-F01",
+   "req": "R13",
+   "what": "Valid 3-row file: check only, nothing saved yet",
+   "steps": [
+    {
+     "call": "owner_import_classes",
+     "args": [
+      "$X",
+      "123456",
+      {
+       "$rows": "valid3"
+      },
+      false
+     ],
+     "expect": {
+      "ok": true,
+      "code": "valid",
+      "rows": 3,
+      "valid_rows": 3,
+      "imported": 0
+     }
+    },
+    {
+     "sql": "select count(*)::int as n from released_class where class_type like 'Import %'",
+     "expect": {
+      "n": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-F02",
+   "req": "R13, R9",
+   "what": "Valid file imported: all rows saved, shown on the map unless 'no'",
+   "steps": [
+    {
+     "call": "owner_import_classes",
+     "args": [
+      "$X",
+      "123456",
+      {
+       "$rows": "valid3"
+      },
+      true
+     ],
+     "expect": {
+      "ok": true,
+      "code": "imported",
+      "imported": 3
+     }
+    },
+    {
+     "sql": "select count(*)::int as n, count(*) filter (where listed)::int as listed, min(price_mad)::int as minp from released_class where class_type like 'Import %'",
+     "expect": {
+      "n": 3,
+      "listed": 2,
+      "minp": 180
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-F03",
+   "req": "R13",
+   "what": "One bad row: error names row and field; nothing is saved (all or nothing)",
+   "steps": [
+    {
+     "call": "owner_import_classes",
+     "args": [
+      "$X",
+      "123456",
+      {
+       "$rows": "one_bad_price"
+      },
+      true
+     ],
+     "expect": {
+      "ok": false,
+      "code": "row_errors",
+      "valid_rows": 2,
+      "imported": 0,
+      "errors": [
+       {
+        "row": 2,
+        "field": "price",
+        "code": "bad_price"
+       }
+      ]
+     }
+    },
+    {
+     "sql": "select count(*)::int as n from released_class where class_type like 'Import %'",
+     "expect": {
+      "n": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-F04",
+   "req": "R13",
+   "what": "Same class twice in the file is flagged",
+   "steps": [
+    {
+     "call": "owner_import_classes",
+     "args": [
+      "$X",
+      "123456",
+      {
+       "$rows": "duplicate"
+      },
+      false
+     ],
+     "expect": {
+      "ok": false,
+      "errors": [
+       {
+        "row": 2,
+        "code": "duplicate"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-F05",
+   "req": "R13",
+   "what": "Past date, bad time, unknown category, bad seats are each flagged",
+   "steps": [
+    {
+     "call": "owner_import_classes",
+     "args": [
+      "$X",
+      "123456",
+      {
+       "$rows": "many_errors"
+      },
+      false
+     ],
+     "expect": {
+      "ok": false,
+      "errors": [
+       {
+        "row": 1,
+        "code": "past"
+       },
+       {
+        "row": 2,
+        "field": "time",
+        "code": "bad_time"
+       },
+       {
+        "row": 3,
+        "field": "category",
+        "code": "bad_category"
+       },
+       {
+        "row": 4,
+        "field": "seats",
+        "code": "bad_seats"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-F06",
+   "req": "R13",
+   "what": "More than 200 rows refused",
+   "steps": [
+    {
+     "call": "owner_import_classes",
+     "args": [
+      "$X",
+      "123456",
+      {
+       "$rows": "too_many"
+      },
+      false
+     ],
+     "expect": {
+      "ok": false,
+      "code": "too_many_rows"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-F07",
+   "req": "R13",
+   "what": "Wrong PIN cannot import",
+   "steps": [
+    {
+     "call": "owner_import_classes",
+     "args": [
+      "$X",
+      "567890",
+      {
+       "$rows": "valid3"
+      },
+      true
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_pin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-G01",
+   "req": "R10",
+   "what": "Demo card payment is recorded and the owner sees it",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655443322",
+      "card_demo"
+     ],
+     "expect": {
+      "ok": true,
+      "confirmation": {
+       "payment": "card_demo",
+       "price_mad": 300
+      }
+     },
+     "save": "bk"
+    },
+    {
+     "call": "owner_bookings",
+     "args": [
+      "$C_OPEN",
+      "123456"
+     ],
+     "expect": {
+      "ok": true,
+      "bookings": [
+       {
+        "first_name": "Leila",
+        "payment": "card_demo"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-G02",
+   "req": "R10",
+   "what": "Unknown payment method refused",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655443322",
+      "bitcoin"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_payment"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-G03",
+   "req": "R10, Security",
+   "what": "No card number, CVC or expiry is ever sent to or stored by the server",
+   "steps": [
+    {
+     "static": "no_card_fields",
+     "expect": true
+    }
+   ]
+  },
+  {
+   "id": "GT-G04",
+   "req": "My bookings",
+   "what": "A booking is found by its private token; an unknown token returns nothing",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655443322"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "bk"
+    },
+    {
+     "call": "my_booking",
+     "args": [
+      "$saved.bk.cancel_token"
+     ],
+     "expect": {
+      "status": "booked",
+      "class_type": "Reformer"
+     }
+    },
+    {
+     "call": "my_booking",
+     "args": [
+      "00000000-0000-0000-0000-000000000000"
+     ],
+     "expect_null": true
+    }
+   ]
+  }
+ ],
+ "row_sets": {
+  "valid3": [
+   {
+    "date": "$DAYS+3",
+    "time": "09:00",
+    "class_type": "Import Reformer",
+    "category": "reformer",
+    "coach": "Salma",
+    "price": "300",
+    "seats": "2",
+    "duration": "50",
+    "show_on_map": "yes"
+   },
+   {
+    "date": "$DAYS+3",
+    "time": "18:30",
+    "class_type": "Import Yoga",
+    "category": "yoga",
+    "coach": "Nora",
+    "price": "180",
+    "seats": "4",
+    "duration": "60",
+    "show_on_map": "oui"
+   },
+   {
+    "date": "$DAYS+4",
+    "time": "07:00",
+    "class_type": "Import Boxing",
+    "category": "boxing",
+    "coach": "Omar",
+    "price": "200",
+    "seats": "3",
+    "duration": "",
+    "show_on_map": "no"
+   }
+  ],
+  "one_bad_price": [
+   {
+    "date": "$DAYS+3",
+    "time": "09:00",
+    "class_type": "Import Reformer",
+    "category": "reformer",
+    "coach": "Salma",
+    "price": "300",
+    "seats": "2"
+   },
+   {
+    "date": "$DAYS+3",
+    "time": "10:00",
+    "class_type": "Import Yoga",
+    "category": "yoga",
+    "coach": "Nora",
+    "price": "0",
+    "seats": "4"
+   },
+   {
+    "date": "$DAYS+4",
+    "time": "07:00",
+    "class_type": "Import Boxing",
+    "category": "boxing",
+    "coach": "Omar",
+    "price": "200",
+    "seats": "3"
+   }
+  ],
+  "duplicate": [
+   {
+    "date": "$DAYS+3",
+    "time": "09:00",
+    "class_type": "Import Reformer",
+    "category": "reformer",
+    "coach": "Salma",
+    "price": "300",
+    "seats": "2"
+   },
+   {
+    "date": "$DAYS+3",
+    "time": "09:00",
+    "class_type": "import reformer",
+    "category": "reformer",
+    "coach": "Salma",
+    "price": "300",
+    "seats": "2"
+   }
+  ],
+  "many_errors": [
+   {
+    "date": "$DAYS-2",
+    "time": "09:00",
+    "class_type": "Import A",
+    "category": "yoga",
+    "coach": "N",
+    "price": "100",
+    "seats": "2"
+   },
+   {
+    "date": "$DAYS+3",
+    "time": "25:61",
+    "class_type": "Import B",
+    "category": "yoga",
+    "coach": "N",
+    "price": "100",
+    "seats": "2"
+   },
+   {
+    "date": "$DAYS+3",
+    "time": "10:00",
+    "class_type": "Import C",
+    "category": "zumba",
+    "coach": "N",
+    "price": "100",
+    "seats": "2"
+   },
+   {
+    "date": "$DAYS+3",
+    "time": "11:00",
+    "class_type": "Import D",
+    "category": "yoga",
+    "coach": "N",
+    "price": "100",
+    "seats": "99"
+   }
+  ],
+  "too_many": "201 copies"
+ }
+}
