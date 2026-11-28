@@ -1,4 +1,4 @@
-# Daba: working prototype (v2, 28 Nov 2026)
+# Daba: working prototype (v3, 28 Nov 2026)
 
 One critical feature, *booking a quiet class at full price*, built as end-to-end sub-features. The structure follows Motiva; the colours are Daba's.
 
@@ -10,6 +10,7 @@ One critical feature, *booking a quiet class at full price*, built as end-to-end
 | 4 | Explore: list, map, near me (R9, R14) | `specs/2026-11-28-open-seats-map/` | `index.html` | GT-D01–D10 |
 | 5 | Owner sign-up, studio location, Excel import (R11–R13) | `specs/2026-11-28-owner-onboarding-and-import/` | `owner.html` | GT-E01–E06, GT-F01–F07 |
 | 6 | Demo card payment (R10, disclosed simulation) | `specs/2026-11-28-demo-payment/` | `class.html` → Payment | GT-G01–G04 |
+| 7 | Accounts + automatic confirmations (R11 v3, R15, R16) | `specs/2026-11-28-accounts-and-confirmations/` | `profile.html`, `owner.html`, emails, WhatsApp | GT-E01–E06, GT-H01–H06, GT-N01–N09 |
 
 Decisions and the evidence each rests on or goes against: `specs/decision-log.md`.
 
@@ -19,22 +20,24 @@ Decisions and the evidence each rests on or goes against: `specs/decision-log.md
 | `index.html` | Anyone | Explore: list/map, Casablanca/Rabat, near me, categories |
 | `class.html?c=<id>` | Anyone | Class, mini map, directions, booking, payment, ticket (`?t=<token>` reopens a ticket) |
 | `bookings.html` | Anyone | Tickets booked on this phone |
-| `profile.html` | Anyone | Language, default city, location status, privacy, link to studio space |
-| `owner.html` | Studio owner | Sign up / sign in, Today, Classes (form + Excel import), Attendance, Report, Studio |
+| `profile.html` | Anyone | Account (sign in / create / reset password, saved details), language, default city, location, privacy |
+| `owner.html` | Studio owner | Account → create studio (invite code), Today, Classes (form + Excel import), Attendance, Report, Studio (location, email notifications) |
 
 ## What's here
 ```
 prototype/
-├── supabase/schema.sql      every rule: 5 tables (RLS, no policies), 16 callable functions
+├── supabase/schema.sql      every rule: 7 tables (RLS, no policies), public/account/server functions; safe to re-run
+├── supabase/functions/notify/index.ts   Edge Function: confirmation emails + WhatsApp, logged
 ├── supabase/undo.sql        removes all of it (any version)
 ├── supabase/demo-seed.sql   7 fictional "(démo)" studios for the presentation map (+ demo-unseed.sql)
 ├── web/                     the pages above + style.css, common.js, strings, xlsx-lite.js, Excel template
-├── ground-truth/            reference data + 45 cases with known answers + last run
+├── ground-truth/            reference data + 51 cases with known answers + last run
 ├── tests/
 │   ├── run-ground-truth.mjs scores every case as the anon role → scores.md
 │   ├── e2e_demo.py          browser run of the whole story (also makes demo/ screenshots)
 │   ├── fixtures-schedule-*.xlsx  real Excel files the browser run uploads (one valid, one with an error)
-│   ├── dev-server.mjs       local stand-in for Supabase
+│   ├── dev-server.mjs       local stand-in for Supabase (database API, Auth, webhook) + email/WhatsApp capture
+│   ├── notify-test.sh       runs the real notify function against stand-ins
 │   ├── secret-scan.mjs      no secrets or phone numbers in Git
 │   └── mutation-checks.md   proof the tests catch real bugs
 ├── tools/make-template.py   builds web/daba-modele-cours.xlsx
@@ -51,30 +54,43 @@ prototype/
 5. The class fills; the next person sees "This class is full" (safe failure).
 6. **Owner** marks who came; the **report** shows fill rate and revenue.
 
-## Deploy (Supabase + GitHub Pages, about 15 minutes)
-1. supabase.com → New project (EU region). **SQL editor** → paste and run `supabase/schema.sql`.
-2. Set the owner invite code (choose your own; **never commit it**):
-   ```sql
-   insert into app_setting values ('owner_invite', extensions.crypt('YOUR-INVITE-CODE', extensions.gen_salt('bf')));
-   ```
-3. Optional, for the presentation map: run `supabase/demo-seed.sql` after replacing `DEMO-PIN` with a 6–10 digit PIN. Remove later with `demo-unseed.sql`.
-4. Supabase → Project Settings → API: copy the **Project URL** and the **publishable / anon** key into `web/config.js`. Never the secret / service_role key.
-5. Commit and push. GitHub → Settings → Pages → *Deploy from a branch* → `main` / root. Links:
-   - Classes app: `https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/`
-   - Studio space: `https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/owner.html`
-6. Smoke test on a phone: create a studio with the invite code, place it, add a class, book it from another phone, mark attendance, read the report.
+## Deploy (Supabase + GitHub Pages)
 
-**Undo:** run `supabase/undo.sql`. **Lost owner PIN:** `update studio set owner_pin_hash = extensions.crypt('NEW-PIN', extensions.gen_salt('bf')) where id = '<studio id>';`
+### A. Database and website (done 28 Nov for project `xbatdsrcvqoutxnllxvf`)
+1. Supabase → SQL editor → run `supabase/schema.sql`. **Safe to re-run**: it upgrades an existing Daba database in place and keeps its data.
+2. Owner invite code (choose your own, never commit it):
+   `insert into app_setting values ('owner_invite', extensions.crypt('YOUR-CODE', extensions.gen_salt('bf'))) on conflict (key) do update set value_hash = excluded.value_hash;`
+3. Optional demo map: run `supabase/demo-seed.sql` (replace `DEMO-PIN`); remove with `demo-unseed.sql`.
+4. Project URL + publishable key in `web/config.js` (never the secret key). GitHub → Settings → Pages → `main` / root.
+
+### B. Accounts (Supabase Auth)
+1. **Authentication → URL Configuration**: Site URL `https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/`; Redirect URLs: add `https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/**`.
+2. **Authentication → Emails → SMTP Settings** → enable custom SMTP: host `smtp-relay.brevo.com`, port `587`, username = Brevo SMTP login, password = Brevo SMTP key, sender = your verified Brevo sender, name `Daba`. (Without this, Supabase only emails the project's own team.)
+3. **Authentication → Sign In / Providers → Email**: keep *Confirm email* on; minimum password length 8.
+
+### C. Automatic confirmations (Edge Function + webhook)
+1. **Edge Functions → Deploy a new function → Via Editor** → name `notify` → paste `supabase/functions/notify/index.ts` → Deploy. In the function's **Settings**, turn **Verify JWT / Enforce JWT verification OFF** (the webhook secret protects it).
+2. **Edge Functions → Secrets** → add: `WEBHOOK_SECRET` (any long random text), `BREVO_API_KEY`, `SENDER_EMAIL` (verified in Brevo), `APP_URL` = `https://marianaserranoc.github.io/Rapid_prototyping/prototype/web`.
+3. **Database → Webhooks** (enable if asked) → *Create a new hook*: name `booking_notify`, table `booking`, events **Insert** and **Update**, type **HTTP Request**, method **POST**, URL `https://xbatdsrcvqoutxnllxvf.supabase.co/functions/v1/notify`, headers `Content-Type: application/json` and `x-webhook-secret: <same WEBHOOK_SECRET>`.
+4. Test: book a class on the live site with your email → check your inbox (and spam). In SQL: `select * from notification_log order by id desc limit 10;`
+
+### D. WhatsApp (Meta Cloud API, optional)
+1. developers.facebook.com → My Apps → Create app → *Business* → add **WhatsApp** → *API Setup*.
+2. Under "To", add and verify up to 5 phone numbers that will receive messages (the free test number can't message anyone else).
+3. Copy the **Phone number ID** and the **temporary access token** (expires after 24 h; for the presentation, generate it the same day, or create a permanent token with a Business system user).
+4. Edge Functions → Secrets: `WHATSAPP_PHONE_ID`, `WHATSAPP_TOKEN`. Optional: `WHATSAPP_TEMPLATE` + `WHATSAPP_LANG` for an approved custom template with 4 body variables (name, class, when, studio); otherwise Meta's `hello_world` template is sent.
+5. Each booking then WhatsApps the goer's number if it's one of the verified ones; others are logged as failed.
+
+**Undo:** `supabase/undo.sql` removes the tables and functions; delete the webhook and the `notify` function in the dashboard.
 
 ## Test locally (no Supabase needed)
 Needs Node 18+, Python 3 with Playwright and openpyxl, and a local Postgres.
 ```bash
 cd prototype && npm install
 export DATABASE_URL=postgres://user:pass@localhost:5432/daba_test   # a throwaway local database
-npm test                                   # ground-truth set → scores.md
-psql $DATABASE_URL -f ground-truth/reference-data.sql
-node tests/dev-server.mjs &                # local stand-in for Supabase on :8787
-python3 tests/e2e_demo.py demo             # browser run + screenshots
+npm test                                   # 51 database cases → scores.md
+tests/notify-test.sh                       # 9 message cases (needs deno)
+tests/run-e2e.sh demo                      # full browser run: accounts, booking, emails, WhatsApp (stand-ins)
 node tests/secret-scan.mjs                 # no secrets / phone numbers
 ```
 For the local server, create `web/config.local.js` with `window.DABA_CONFIG = { url: "http://localhost:8787", anonKey: "local-dev" };` (git-ignored).
