@@ -5,7 +5,8 @@
 - **Classes app** (`prototype/web/index.html`, Motiva structure): Explore with list/map switch, Casablanca/Rabat, **near me** (asks permission, location stays on the phone), category chips; class page with mini map and directions; booking in two steps (details → pay at studio or **demo card**); ticket with WhatsApp share and cancel; **My bookings**; **Profile**. Anyone can book (28 Nov decision).
 - **Owner dashboard** (`prototype/web/owner.html`): sign up with an invite code; place the studio on a map; add classes by hand or **import an Excel schedule** (checked row by row, all or nothing); show/hide each class on the map; mark attendance; weekly report with fill rate and revenue.
 - **Guaranteed by tests:** no overbooking under concurrent bookings, price never changed by code, no goer data exposed, no card data sent or stored, imports all-or-nothing, strangers can't create studios. 45/45 ground-truth cases (`prototype/scores.md`).
-- **Not yet:** real payments (demo only), automatic WhatsApp sending, reminders, recurring classes, real owner accounts, return-visit tracking, Arabic.
+- **Accounts and confirmations (v3):** owners and goers have accounts (email + password); each booking/cancellation automatically emails the goer and the owner and WhatsApps the goer (Meta test number), all logged.
+- **Not yet:** real payments (demo only), WhatsApp to any number (needs an approved Meta template and business verification), reminders, recurring classes, real owner accounts, return-visit tracking, Arabic.
 - **Real-user status:** Phase 1 real-owner run and Phase 2 pilot not yet run (see `evidence-log/user-feedback.md`, Round 2).
 
 
@@ -32,6 +33,7 @@
 4. `specs/2026-11-28-open-seats-map/` (R9, R14 near me; a hypothesis)
 5. `specs/2026-11-28-owner-onboarding-and-import/` (R11–R13)
 6. `specs/2026-11-28-demo-payment/` (R10, disclosed simulation)
+7. `specs/2026-11-28-accounts-and-confirmations/` (R11 v3, R15, R16)
 
 Decisions and their evidence: `specs/decision-log.md`.
 
