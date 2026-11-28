@@ -1,5 +1,7 @@
 # Plan — Off-peak seat booking (version 0.1)
 
+> **Superseded on 27 Nov 2026.** Split into three sub-features: `specs/2026-11-27-seat-release-and-member-list/` (R1–R2), `specs/2026-11-27-newcomer-booking/` (R3–R6), `specs/2026-11-27-attendance-and-summary/` (R7–R8). Kept unchanged below for traceability.
+
 *Tasks, in order. Each task names the requirement it serves. Build only what the requirements ask for.*
 
 ## Data the feature needs
