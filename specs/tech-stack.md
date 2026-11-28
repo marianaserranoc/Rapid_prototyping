@@ -1,4 +1,4 @@
-# Tech Stack — version 0.1
+# Tech Stack — version 0.3 (28 Nov 2026)
 
 *Evidence backs each need; the team chooses each tool. Not knowing yet is a decision to record, not hide.*
 
@@ -18,7 +18,8 @@
 | Owner sign-up | Invite code (hashed in `app_setting`) + 6–10 digit PIN (bcrypt) | Pilot only: stops strangers creating studios without building full accounts | **Decided**. Before launch: real accounts (Supabase Auth, phone OTP) |
 | Location | Goer "near me": browser geolocation, used on the phone only, never sent. Owner: tap/drag a pin or use device location; stored as lat/lng | Sort by distance without collecting location data | **Decided** |
 | Confirmation | Instant on-screen confirmation + one tap to send it to the goer's own WhatsApp (pre-filled `wa.me` message with time, address, cancellation rule and cancel link) | Certainty of a place is a named barrier: G2 and G4 both gave up when a DM went unanswered | **Decided. Disclosed limit:** the message is goer-initiated, not sent automatically. Automatic sending needs a WhatsApp Business API provider (e.g. Twilio) and a verified sender: next step if the pilot shows people miss confirmations |
-| Interface language | French by default, English toggle | French is the working language of Casablanca/Rabat studios; English for the course demo | Decided for the pilot. **TBD:** Arabic/Darija, ask pilot users |rsonal-data law (Law 09-08, overseen by the CNDP) | Decided: minimise. **TBD:** confirm obligations |
+| Interface language | French by default, English toggle | French is the working language of Casablanca/Rabat studios; English for the course demo | Decided for the pilot. **TBD:** Arabic/Darija, ask pilot users |
+| Personal data | First name and phone number only; consent at booking; deleted after the pilot | Morocco's personal-data law (Law 09-08, overseen by the CNDP) | Decided: minimise. **TBD:** confirm obligations |
 
 ## AI Fit Decision — where AI belongs and where it does not
 
@@ -35,8 +36,6 @@
 
 **Rule:** AI never touches price, seat release, booking, or who sees an offer. In the prototype, those are rules or people.
 
-## Run rules
-- One repository; specs in `specs/` are the source of truth for what gets built.
 ## Security controls (rubric: no secrets, bounded permissions, untrusted input handled)
 | Control | How | Proof |
 |---|---|---|
@@ -69,6 +68,8 @@
 - **CARTO tiles:** free for low traffic; check terms before a public launch.
 - **Demo studios:** `supabase/demo-seed.sql` adds fictional studios labelled "(démo)" for the presentation. Not evidence; remove with `demo-unseed.sql` before a real pilot.
 
+## Run rules
+- One repository; specs in `specs/` are the source of truth for what gets built.
 - No secret keys, database passwords, PINs or phone numbers in Git. The Supabase publishable (anon) key is the one exception: it is public by design and grants nothing beyond the 11 functions.
 - Commit small, with a message saying which requirement it serves.
 - Every phase ends with the checks in that feature's `validation.md` passing.
