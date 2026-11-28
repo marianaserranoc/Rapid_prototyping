@@ -1,5 +1,5 @@
 {
- "about": "Ground-truth set v2 (28 Nov 2026). Each case runs on freshly loaded reference-data.sql. Expected answers were written from the specs before the code. Placeholders: $X/$Y/$Z studios, $C_* classes, $B* bookings, $saved.<name>.<field>, $DAYS+n / $DAYS-n = date n days from today (YYYY-MM-DD).",
+ "about": "Ground-truth set v3 (28 Nov 2026): accounts replace PINs. Each case runs on freshly loaded reference-data.sql. Steps run as the public (anon) role unless \"as\" names a signed-in test account. Placeholders: $X/$Y/$Z studios, $C_* classes, $B* bookings, $saved.<name>.<field>, $DAYS±n.",
  "ids": {
   "$X": "11111111-1111-1111-1111-111111111111",
   "$Y": "22222222-2222-2222-2222-222222222222",
@@ -26,7 +26,6 @@
      "call": "owner_release",
      "args": [
       "$X",
-      "123456",
       "2030-01-08T11:00:00+01:00",
       "Reformer",
       "Salma",
@@ -36,7 +35,8 @@
      "expect": {
       "ok": true
      },
-     "save": "rel"
+     "save": "rel",
+     "as": "owner_x"
     },
     {
      "call": "get_class",
@@ -54,13 +54,12 @@
   {
    "id": "GT-A01b",
    "req": "R1",
-   "what": "Wrong PIN cannot release seats",
+   "what": "An account that doesn't own the studio cannot release seats",
    "steps": [
     {
      "call": "owner_release",
      "args": [
       "$X",
-      "0000",
       "2030-01-08T11:00:00+01:00",
       "Reformer",
       "Salma",
@@ -69,8 +68,9 @@
      ],
      "expect": {
       "ok": false,
-      "code": "bad_pin"
-     }
+      "code": "not_owner"
+     },
+     "as": "owner_y"
     }
    ]
   },
@@ -116,14 +116,14 @@
     {
      "call": "owner_withdraw",
      "args": [
-      "$C_PARTIAL",
-      "123456"
+      "$C_PARTIAL"
      ],
      "expect": {
       "ok": true,
       "seats_kept": 1,
       "seats_withdrawn": 2
-     }
+     },
+     "as": "owner_x"
     },
     {
      "call": "book_seat",
@@ -420,18 +420,17 @@
      "call": "owner_mark",
      "args": [
       "$B5",
-      "123456",
       "attended"
      ],
      "expect": {
       "ok": true
-     }
+     },
+     "as": "owner_x"
     },
     {
      "call": "owner_summary",
      "args": [
       "$X",
-      "123456",
       "2026-11-18"
      ],
      "expect": {
@@ -439,7 +438,8 @@
        "attended": 4,
        "no_show": 0
       }
-     }
+     },
+     "as": "owner_x"
     }
    ]
   },
@@ -452,18 +452,17 @@
      "call": "owner_mark",
      "args": [
       "$B1",
-      "123456",
       "no_show"
      ],
      "expect": {
       "ok": true
-     }
+     },
+     "as": "owner_x"
     },
     {
      "call": "owner_summary",
      "args": [
       "$X",
-      "123456",
       "2026-11-18"
      ],
      "expect": {
@@ -471,7 +470,8 @@
        "attended": 2,
        "no_show": 2
       }
-     }
+     },
+     "as": "owner_x"
     }
    ]
   },
@@ -484,7 +484,6 @@
      "call": "owner_summary",
      "args": [
       "$X",
-      "123456",
       "2026-11-18"
      ],
      "expect": {
@@ -495,7 +494,8 @@
        "no_show": 1,
        "revenue_mad": 900
       }
-     }
+     },
+     "as": "owner_x"
     }
    ]
   },
@@ -508,7 +508,6 @@
      "call": "owner_summary",
      "args": [
       "$X",
-      "123456",
       "2026-11-18"
      ],
      "expect": {
@@ -521,26 +520,27 @@
         "booked": 2
        }
       ]
-     }
+     },
+     "as": "owner_x"
     }
    ]
   },
   {
    "id": "GT-C06",
    "req": "R7",
-   "what": "Another studio's PIN cannot mark attendance",
+   "what": "Another studio's owner cannot mark attendance",
    "steps": [
     {
      "call": "owner_mark",
      "args": [
       "$B5",
-      "567890",
       "attended"
      ],
      "expect": {
       "ok": false,
-      "code": "bad_pin"
-     }
+      "code": "not_owner"
+     },
+     "as": "owner_y"
     }
    ]
   },
@@ -601,12 +601,12 @@
      "call": "owner_set_listed",
      "args": [
       "$C_LAST",
-      "123456",
       true
      ],
      "expect": {
       "ok": true
-     }
+     },
+     "as": "owner_x"
     },
     {
      "call": "list_open_classes",
@@ -649,12 +649,12 @@
     {
      "call": "owner_withdraw",
      "args": [
-      "$C_PARTIAL",
-      "123456"
+      "$C_PARTIAL"
      ],
      "expect": {
       "ok": true
-     }
+     },
+     "as": "owner_x"
     },
     {
      "call": "list_open_classes",
@@ -742,19 +742,19 @@
   {
    "id": "GT-D09",
    "req": "R9",
-   "what": "Wrong PIN cannot put a class on the map",
+   "what": "Another studio's owner cannot put a class on the map",
    "steps": [
     {
      "call": "owner_set_listed",
      "args": [
       "$C_LAST",
-      "567890",
       true
      ],
      "expect": {
       "ok": false,
-      "code": "bad_pin"
-     }
+      "code": "not_owner"
+     },
+     "as": "owner_y"
     },
     {
      "call": "list_open_classes",
@@ -777,7 +777,6 @@
      "call": "owner_release",
      "args": [
       "$X",
-      "123456",
       "$DAYS+5",
       "Reformer",
       "Salma",
@@ -787,7 +786,8 @@
      "expect": {
       "ok": true
      },
-     "save": "rel"
+     "save": "rel",
+     "as": "owner_x"
     },
     {
      "call": "list_open_classes",
@@ -803,12 +803,12 @@
      "call": "owner_set_listed",
      "args": [
       "$C_OPEN",
-      "123456",
       false
      ],
      "expect": {
       "ok": true
-     }
+     },
+     "as": "owner_x"
     },
     {
      "call": "list_open_classes",
@@ -863,103 +863,6 @@
    ]
   },
   {
-   "id": "GT-E01",
-   "req": "R11",
-   "what": "Owner signs up with the invite code and can log in",
-   "steps": [
-    {
-     "call": "owner_signup",
-     "args": [
-      "DABA-TEST-INVITE",
-      "Studio Nouveau",
-      "10 Rue Test, Maarif",
-      "Casablanca",
-      "246810"
-     ],
-     "expect": {
-      "ok": true
-     },
-     "save": "su"
-    },
-    {
-     "call": "owner_studio",
-     "args": [
-      "$saved.su.studio_id",
-      "246810"
-     ],
-     "expect": {
-      "ok": true,
-      "studio": {
-       "name": "Studio Nouveau",
-       "city": "Casablanca"
-      }
-     }
-    }
-   ]
-  },
-  {
-   "id": "GT-E02",
-   "req": "R11",
-   "what": "Wrong invite code cannot create a studio",
-   "steps": [
-    {
-     "call": "owner_signup",
-     "args": [
-      "guess",
-      "Spam Studio",
-      "1 Rue X",
-      "Casablanca",
-      "246810"
-     ],
-     "expect": {
-      "ok": false,
-      "code": "bad_invite"
-     }
-    },
-    {
-     "sql": "select count(*)::int as n from studio where name = 'Spam Studio'",
-     "expect": {
-      "n": 0
-     }
-    }
-   ]
-  },
-  {
-   "id": "GT-E03",
-   "req": "R11",
-   "what": "PIN must be 6–10 digits",
-   "steps": [
-    {
-     "call": "owner_signup",
-     "args": [
-      "DABA-TEST-INVITE",
-      "Studio Nouveau",
-      "10 Rue Test",
-      "Casablanca",
-      "1234"
-     ],
-     "expect": {
-      "ok": false,
-      "code": "weak_pin"
-     }
-    },
-    {
-     "call": "owner_signup",
-     "args": [
-      "DABA-TEST-INVITE",
-      "Studio Nouveau",
-      "10 Rue Test",
-      "Casablanca",
-      "abcdef"
-     ],
-     "expect": {
-      "ok": false,
-      "code": "weak_pin"
-     }
-    }
-   ]
-  },
-  {
    "id": "GT-E04",
    "req": "R12, R9",
    "what": "Owner sets the studio location; its classes then appear on the map",
@@ -978,7 +881,6 @@
      "call": "owner_update_studio",
      "args": [
       "$Z",
-      "999999",
       "Studio Gauthier",
       "3 Rue Test, Gauthier",
       "Casablanca",
@@ -988,7 +890,8 @@
      ],
      "expect": {
       "ok": true
-     }
+     },
+     "as": "owner_z"
     },
     {
      "call": "list_open_classes",
@@ -1018,7 +921,6 @@
      "call": "owner_update_studio",
      "args": [
       "$Z",
-      "999999",
       "Studio Gauthier",
       "3 Rue Test",
       "Casablanca",
@@ -1029,20 +931,20 @@
      "expect": {
       "ok": false,
       "code": "bad_location"
-     }
+     },
+     "as": "owner_z"
     }
    ]
   },
   {
    "id": "GT-E06",
    "req": "R12",
-   "what": "Another studio's PIN cannot edit the profile",
+   "what": "Another studio's owner cannot edit the profile",
    "steps": [
     {
      "call": "owner_update_studio",
      "args": [
       "$Z",
-      "123456",
       "Hijacked",
       "3 Rue Test",
       "Casablanca",
@@ -1052,8 +954,9 @@
      ],
      "expect": {
       "ok": false,
-      "code": "bad_pin"
-     }
+      "code": "not_owner"
+     },
+     "as": "owner_x"
     }
    ]
   },
@@ -1066,7 +969,6 @@
      "call": "owner_import_classes",
      "args": [
       "$X",
-      "123456",
       {
        "$rows": "valid3"
       },
@@ -1078,7 +980,8 @@
       "rows": 3,
       "valid_rows": 3,
       "imported": 0
-     }
+     },
+     "as": "owner_x"
     },
     {
      "sql": "select count(*)::int as n from released_class where class_type like 'Import %'",
@@ -1097,7 +1000,6 @@
      "call": "owner_import_classes",
      "args": [
       "$X",
-      "123456",
       {
        "$rows": "valid3"
       },
@@ -1107,7 +1009,8 @@
       "ok": true,
       "code": "imported",
       "imported": 3
-     }
+     },
+     "as": "owner_x"
     },
     {
      "sql": "select count(*)::int as n, count(*) filter (where listed)::int as listed, min(price_mad)::int as minp from released_class where class_type like 'Import %'",
@@ -1128,7 +1031,6 @@
      "call": "owner_import_classes",
      "args": [
       "$X",
-      "123456",
       {
        "$rows": "one_bad_price"
       },
@@ -1146,7 +1048,8 @@
         "code": "bad_price"
        }
       ]
-     }
+     },
+     "as": "owner_x"
     },
     {
      "sql": "select count(*)::int as n from released_class where class_type like 'Import %'",
@@ -1165,7 +1068,6 @@
      "call": "owner_import_classes",
      "args": [
       "$X",
-      "123456",
       {
        "$rows": "duplicate"
       },
@@ -1179,7 +1081,8 @@
         "code": "duplicate"
        }
       ]
-     }
+     },
+     "as": "owner_x"
     }
    ]
   },
@@ -1192,7 +1095,6 @@
      "call": "owner_import_classes",
      "args": [
       "$X",
-      "123456",
       {
        "$rows": "many_errors"
       },
@@ -1221,7 +1123,8 @@
         "code": "bad_seats"
        }
       ]
-     }
+     },
+     "as": "owner_x"
     }
    ]
   },
@@ -1234,7 +1137,6 @@
      "call": "owner_import_classes",
      "args": [
       "$X",
-      "123456",
       {
        "$rows": "too_many"
       },
@@ -1243,20 +1145,20 @@
      "expect": {
       "ok": false,
       "code": "too_many_rows"
-     }
+     },
+     "as": "owner_x"
     }
    ]
   },
   {
    "id": "GT-F07",
    "req": "R13",
-   "what": "Wrong PIN cannot import",
+   "what": "Another studio's owner cannot import into this studio",
    "steps": [
     {
      "call": "owner_import_classes",
      "args": [
       "$X",
-      "567890",
       {
        "$rows": "valid3"
       },
@@ -1264,8 +1166,9 @@
      ],
      "expect": {
       "ok": false,
-      "code": "bad_pin"
-     }
+      "code": "not_owner"
+     },
+     "as": "owner_y"
     }
    ]
   },
@@ -1294,8 +1197,7 @@
     {
      "call": "owner_bookings",
      "args": [
-      "$C_OPEN",
-      "123456"
+      "$C_OPEN"
      ],
      "expect": {
       "ok": true,
@@ -1305,7 +1207,8 @@
         "payment": "card_demo"
        }
       ]
-     }
+     },
+     "as": "owner_x"
     }
    ]
   },
@@ -1373,6 +1276,313 @@
       "00000000-0000-0000-0000-000000000000"
      ],
      "expect_null": true
+    }
+   ]
+  },
+  {
+   "id": "GT-E01",
+   "req": "R11",
+   "what": "A signed-in account creates its studio with the invite code",
+   "steps": [
+    {
+     "as": "newowner",
+     "call": "create_studio",
+     "args": [
+      "DABA-TEST-INVITE",
+      "Studio Nouveau",
+      "10 Rue Test, Maarif",
+      "Casablanca"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "su"
+    },
+    {
+     "as": "newowner",
+     "call": "my_studios",
+     "args": [],
+     "expect": [
+      {
+       "name": "Studio Nouveau"
+      }
+     ]
+    },
+    {
+     "as": "newowner",
+     "call": "owner_studio",
+     "args": [
+      "$saved.su.studio_id"
+     ],
+     "expect": {
+      "ok": true,
+      "studio": {
+       "owner_email": "newowner@test.daba"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-E02",
+   "req": "R11",
+   "what": "Wrong invite code cannot create a studio",
+   "steps": [
+    {
+     "as": "newowner",
+     "call": "create_studio",
+     "args": [
+      "guess",
+      "Spam Studio",
+      "1 Rue X",
+      "Casablanca"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_invite"
+     }
+    },
+    {
+     "sql": "select count(*)::int as n from studio where name = 'Spam Studio'",
+     "expect": {
+      "n": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-E03",
+   "req": "R11, Security",
+   "what": "Without signing in, nobody can create a studio or use owner functions",
+   "steps": [
+    {
+     "call": "create_studio",
+     "args": [
+      "DABA-TEST-INVITE",
+      "Spam",
+      "1 Rue X",
+      "Casablanca"
+     ],
+     "expect_error": "permission denied"
+    },
+    {
+     "call": "owner_classes",
+     "args": [
+      "$X"
+     ],
+     "expect_error": "permission denied"
+    },
+    {
+     "call": "owner_bookings",
+     "args": [
+      "$C_PARTIAL"
+     ],
+     "expect_error": "permission denied"
+    }
+   ]
+  },
+  {
+   "id": "GT-H01",
+   "req": "R16",
+   "what": "Signed-in goer books: linked to the account, email from the account, details remembered",
+   "steps": [
+    {
+     "as": "goer",
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655443322",
+      "studio"
+     ],
+     "expect": {
+      "ok": true,
+      "confirmation": {
+       "email": "goer@test.daba"
+      }
+     }
+    },
+    {
+     "as": "goer",
+     "call": "my_bookings",
+     "args": [],
+     "expect": [
+      {
+       "id": "$C_OPEN",
+       "status": "booked"
+      }
+     ]
+    },
+    {
+     "as": "goer",
+     "call": "my_profile",
+     "args": [],
+     "expect": {
+      "ok": true,
+      "email": "goer@test.daba",
+      "first_name": "Leila",
+      "phone": "212655443322"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-H02",
+   "req": "R16, Privacy",
+   "what": "An account never sees another person's bookings",
+   "steps": [
+    {
+     "as": "goer",
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655443322"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "owner_y",
+     "call": "my_bookings",
+     "args": [],
+     "expect_len": 0
+    },
+    {
+     "call": "my_bookings",
+     "args": [],
+     "expect_error": "permission denied"
+    }
+   ]
+  },
+  {
+   "id": "GT-H03",
+   "req": "R15",
+   "what": "Guest gives an email for the confirmation; a bad email is refused",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Leila",
+      "0655443322",
+      "studio",
+      "Leila@Example.com "
+     ],
+     "expect": {
+      "ok": true,
+      "confirmation": {
+       "email": "leila@example.com"
+      }
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Hiba",
+      "0611000001",
+      "studio",
+      "not-an-email"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "invalid_email"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-H04",
+   "req": "R16",
+   "what": "Profile can be saved; a bad phone is refused",
+   "steps": [
+    {
+     "as": "goer",
+     "call": "save_profile",
+     "args": [
+      "Leila",
+      "+212 655 44 33 22"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "as": "goer",
+     "call": "save_profile",
+     "args": [
+      "Leila",
+      "12"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "invalid_phone"
+     }
+    },
+    {
+     "as": "goer",
+     "call": "my_profile",
+     "args": [],
+     "expect": {
+      "phone": "212655443322"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-H05",
+   "req": "Security",
+   "what": "Nobody can read accounts, profiles or the message log directly",
+   "steps": [
+    {
+     "anon_select": "profile",
+     "expect": "denied"
+    },
+    {
+     "anon_select": "notification_log",
+     "expect": "denied"
+    },
+    {
+     "anon_select": "studio",
+     "as": "goer",
+     "expect": "denied"
+    }
+   ]
+  },
+  {
+   "id": "GT-H06",
+   "req": "R15, Security",
+   "what": "The public and signed-in users cannot read message data or write the message log",
+   "steps": [
+    {
+     "call": "notification_payload",
+     "args": [
+      "$B0"
+     ],
+     "expect_error": "permission denied"
+    },
+    {
+     "as": "goer",
+     "call": "notification_payload",
+     "args": [
+      "$B0"
+     ],
+     "expect_error": "permission denied"
+    },
+    {
+     "as": "owner_x",
+     "call": "log_notification",
+     "args": [
+      "$B0",
+      "booked",
+      "goer",
+      "email",
+      "sent",
+      "fake"
+     ],
+     "expect_error": "permission denied"
     }
    ]
   }
@@ -1501,5 +1711,12 @@
    }
   ],
   "too_many": "201 copies"
+ },
+ "users": {
+  "owner_x": "0000000a-0000-0000-0000-00000000000a",
+  "owner_y": "0000000b-0000-0000-0000-00000000000b",
+  "owner_z": "0000000c-0000-0000-0000-00000000000c",
+  "goer": "0000000d-0000-0000-0000-00000000000d",
+  "newowner": "0000000e-0000-0000-0000-00000000000e"
  }
 }
