@@ -1,4 +1,12 @@
-# Roadmap — version 0.1
+# Roadmap — version 0.3 (28 Nov 2026)
+
+## Current behaviour (what the live prototype does today)
+- **Owner** (`prototype/web/owner.html`, studio PIN): releases seats for a class at her own price; withdraws unbooked seats; adds/removes member numbers; marks who came; reads a weekly summary with *newcomers who came*.
+- **Classes app** (`prototype/web/index.html`, Motiva structure): Explore with list/map switch, Casablanca/Rabat, **near me** (asks permission, location stays on the phone), category chips; class page with mini map and directions; booking in two steps (details → pay at studio or **demo card**); ticket with WhatsApp share and cancel; **My bookings**; **Profile**. Anyone can book (28 Nov decision).
+- **Owner dashboard** (`prototype/web/owner.html`): sign up with an invite code; place the studio on a map; add classes by hand or **import an Excel schedule** (checked row by row, all or nothing); show/hide each class on the map; mark attendance; weekly report with fill rate and revenue.
+- **Guaranteed by tests:** no overbooking under concurrent bookings, price never changed by code, no goer data exposed, no card data sent or stored, imports all-or-nothing, strangers can't create studios. 45/45 ground-truth cases (`prototype/scores.md`).
+- **Not yet:** real payments (demo only), automatic WhatsApp sending, reminders, recurring classes, real owner accounts, return-visit tracking, Arabic.
+- **Real-user status:** Phase 1 real-owner run and Phase 2 pilot not yet run (see `evidence-log/user-feedback.md`, Round 2).
 
 *Behaviours here, tasks in each feature's `plan.md`. Phase 0 and 1 in detail, later phases in outline. Each phase ends in validation, and a failed validation can stop or redirect the roadmap.*
 
@@ -14,10 +22,19 @@
 
 **If it had failed:** commitment isn't the barrier. The decline reasons pick the pivot: price, certainty of a spot, or trust in the coach (`experiment-card.md`, decision rule).
 
-## Phase 1 — First Working Skeleton: off-peak seat booking (Sessions 16–21)
-**Behaviour:** an owner releases chosen off-peak seats; a new goer books one from a link with no package; the place is confirmed instantly; the studio marks who attended; the owner sees how many attendees were new.
-**Feature spec:** `specs/2026-10-12-off-peak-seat-booking/`
-**Must pass:** every check in that feature's `validation.md`, including no double bookings, regulars never seeing the offer, and one end-to-end run with a real owner.
+## Phase 1 — First Working Skeleton: off-peak seat booking (Sessions 16–21) · **built 27 Nov, real-owner run pending**
+**Feature spec (split 27 Nov 2026 into three end-to-end sub-features):**
+1. `specs/2026-11-27-seat-release-and-member-list/` (R1, R2)
+2. `specs/2026-11-27-newcomer-booking/` (R3–R6)
+3. `specs/2026-11-27-attendance-and-summary/` (R7, R8)
+4. `specs/2026-11-28-open-seats-map/` (R9, R14 near me; a hypothesis)
+5. `specs/2026-11-28-owner-onboarding-and-import/` (R11–R13)
+6. `specs/2026-11-28-demo-payment/` (R10, disclosed simulation)
+
+Decisions and their evidence: `specs/decision-log.md`.
+
+Original combined spec kept in `specs/2026-10-12-off-peak-seat-booking/` for history.
+**Must pass:** every ground-truth case in each sub-feature's `validation.md`, including no double bookings, regulars never seeing the offer, and one end-to-end run with a real owner.
 
 ## Phase 2 — First structured testing round (Sessions 22–23)
 **Behaviour:** 2–3 pilot studios release real off-peak seats for two weeks; goers book through the skeleton. **Attendance and return visits are measured across studios.**
