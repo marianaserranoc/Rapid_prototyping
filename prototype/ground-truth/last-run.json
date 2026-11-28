@@ -1,8 +1,8 @@
 {
-  "when": "2026-11-28 11:07 UTC",
-  "commit": "f74a73b",
-  "passed": 45,
-  "total": 45,
+  "when": "2026-11-28 17:43 UTC",
+  "commit": "a768599",
+  "passed": 51,
+  "total": 51,
   "results": [
     {
       "id": "GT-A01",
@@ -14,7 +14,7 @@
     {
       "id": "GT-A01b",
       "req": "R1",
-      "what": "Wrong PIN cannot release seats",
+      "what": "An account that doesn't own the studio cannot release seats",
       "pass": true,
       "detail": ""
     },
@@ -119,7 +119,7 @@
     {
       "id": "GT-C06",
       "req": "R7",
-      "what": "Another studio's PIN cannot mark attendance",
+      "what": "Another studio's owner cannot mark attendance",
       "pass": true,
       "detail": ""
     },
@@ -175,7 +175,7 @@
     {
       "id": "GT-D09",
       "req": "R9",
-      "what": "Wrong PIN cannot put a class on the map",
+      "what": "Another studio's owner cannot put a class on the map",
       "pass": true,
       "detail": ""
     },
@@ -201,27 +201,6 @@
       "detail": ""
     },
     {
-      "id": "GT-E01",
-      "req": "R11",
-      "what": "Owner signs up with the invite code and can log in",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "id": "GT-E02",
-      "req": "R11",
-      "what": "Wrong invite code cannot create a studio",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "id": "GT-E03",
-      "req": "R11",
-      "what": "PIN must be 6–10 digits",
-      "pass": true,
-      "detail": ""
-    },
-    {
       "id": "GT-E04",
       "req": "R12, R9",
       "what": "Owner sets the studio location; its classes then appear on the map",
@@ -238,7 +217,7 @@
     {
       "id": "GT-E06",
       "req": "R12",
-      "what": "Another studio's PIN cannot edit the profile",
+      "what": "Another studio's owner cannot edit the profile",
       "pass": true,
       "detail": ""
     },
@@ -287,7 +266,7 @@
     {
       "id": "GT-F07",
       "req": "R13",
-      "what": "Wrong PIN cannot import",
+      "what": "Another studio's owner cannot import into this studio",
       "pass": true,
       "detail": ""
     },
@@ -316,6 +295,69 @@
       "id": "GT-G04",
       "req": "My bookings",
       "what": "A booking is found by its private token; an unknown token returns nothing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-E01",
+      "req": "R11",
+      "what": "A signed-in account creates its studio with the invite code",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-E02",
+      "req": "R11",
+      "what": "Wrong invite code cannot create a studio",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-E03",
+      "req": "R11, Security",
+      "what": "Without signing in, nobody can create a studio or use owner functions",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-H01",
+      "req": "R16",
+      "what": "Signed-in goer books: linked to the account, email from the account, details remembered",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-H02",
+      "req": "R16, Privacy",
+      "what": "An account never sees another person's bookings",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-H03",
+      "req": "R15",
+      "what": "Guest gives an email for the confirmation; a bad email is refused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-H04",
+      "req": "R16",
+      "what": "Profile can be saved; a bad phone is refused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-H05",
+      "req": "Security",
+      "what": "Nobody can read accounts, profiles or the message log directly",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-H06",
+      "req": "R15, Security",
+      "what": "The public and signed-in users cannot read message data or write the message log",
       "pass": true,
       "detail": ""
     }
