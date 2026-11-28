@@ -156,7 +156,6 @@
 - Whether G1, G2, G5, G7 and Owners A–D are in our target cities.
 - Whether owners who already sell single classes online (Owner F) need us at all, or only need awareness.
 
-
 ---
 
 ## 6. Round 2: real use of the skeleton (to run before 30 Nov 23:59)
