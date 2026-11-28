@@ -1,5 +1,7 @@
 # Requirements — Off-peak seat booking (version 0.1)
 
+> **Superseded on 27 Nov 2026.** Split into three sub-features: `specs/2026-11-27-seat-release-and-member-list/` (R1–R2), `specs/2026-11-27-newcomer-booking/` (R3–R6), `specs/2026-11-27-attendance-and-summary/` (R7–R8). Kept unchanged below for traceability.
+> 
 **Feature:** an owner releases chosen off-peak seats to new clients; a new goer books one with no package and gets an instant confirmation; the studio marks attendance; the owner sees new vs. regular attendees.
 **Roadmap phase:** Phase 1, First Working Skeleton (Sessions 16–21).
 **Tests these assumptions:** 1.1 regret-aversion, 2.1 seen as different from discounting, 2.3 fits owner workflow (`assumptions.md`).
