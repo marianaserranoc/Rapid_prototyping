@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3540C8">
+<title>Daba · my bookings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- My bookings (Motiva structure): tickets booked on this phone, by private token. -->
+<main>
+  <header class="top"><a class="brand" href="index.html">daba</a><button class="lang" onclick="toggleLang()">EN</button></header>
+  <h1 data-t="bookingsTitle"></h1>
+  <p class="hint" data-t="bookingsNote"></p>
+  <p class="hint" id="acct"></p>
+  <div id="list"><p class="hint" data-t="loading"></p></div>
+  <p class="foot" data-t="footer"></p>
+</main>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="strings.js"></script>
+<script src="common.js"></script>
+<script>
+let items = [];
+function row(b) {
+  const p = fmtParts(b.starts_at);
+  return `<a class="bk" href="class.html?t=${b.token}">${catTile(b.category)}
+    <div><div class="bk-time">${p.time}</div><div class="bk-title">${esc(b.class_type)}</div>
+      <div class="bk-meta">${esc(p.short)} · ${esc(b.studio)}</div></div>
+    <span class="status ${b.status}">${t('st_' + b.status)}</span></a>`;
+}
+function render() {
+  if (!items.length) {
+    $('list').innerHTML = `<div class="empty"><p>${t('bookingsEmpty')}</p><a class="go" href="index.html">${t('browse')}</a></div>`; return;
+  }
+  const now = Date.now();
+  const up = items.filter(b => new Date(b.starts_at) > now && b.status === 'booked').sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  const past = items.filter(b => !up.includes(b)).sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
+  $('list').innerHTML = (up.length ? `<p class="day-head">${t('upcoming')}</p>${up.map(row).join('')}` : '')
+    + (past.length ? `<p class="day-head">${t('pastList')}</p>${past.map(row).join('')}` : '');
+}
+window.onLang = render;
+async function load() {
+  applyLang(); tabBar('bookings');
+  // Signed in: bookings from the account (any device). Plus tickets booked on this phone as a guest.
+  const user = await currentUser();
+  const fromAccount = user ? await rpc('my_bookings', {}) : [];
+  const res = await Promise.all(myTokens().map(async token => ({ token, b: await rpc('my_booking', { p_token: token }) })));
+  const local = res.filter(x => x.b && x.b.ok !== false).map(x => ({ ...x.b, token: x.token }));
+  const seen = new Set(); items = [];
+  [...(Array.isArray(fromAccount) ? fromAccount : []), ...local].forEach(b => { if (!seen.has(b.token)) { seen.add(b.token); items.push(b); } });
+  $('acct').innerHTML = user ? esc(t('signedInAs', { email: user.email })) : `<a href="profile.html?next=bookings.html">${esc(t('haveAccount'))}</a>`;
+  render();
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3540C8">
+<title>Daba · profile</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Profile (Motiva structure) + goer account (R16): sign in / create account, saved details, settings, privacy. -->
+<main>
+  <header class="top"><a class="brand" href="index.html">daba</a><button class="lang" onclick="toggleLang()">EN</button></header>
+  <h1 data-t="profileTitle"></h1>
+
+  <!-- Signed out -->
+  <section id="signedOut" class="panel" hidden>
+    <h2 data-t="account"></h2>
+    <p class="hint" style="margin:-8px 0 14px" data-t="whyAccount"></p>
+    <div id="authBox"></div>
+  </section>
+
+  <!-- Signed in -->
+  <section id="signedIn" class="panel" hidden>
+    <h2 id="hello"></h2>
+    <p class="hint" style="margin:-8px 0 14px" id="who"></p>
+    <form id="detailsForm">
+      <div class="field"><label for="pName" data-t="nameLabel"></label><input id="pName" autocomplete="given-name" maxlength="40" required></div>
+      <div class="field"><label for="pPhone" data-t="phoneLabel"></label><input id="pPhone" type="tel" autocomplete="tel" data-ph="phonePh"></div>
+      <button class="go" type="submit" data-t="saveDetails"></button>
+    </form>
+    <div id="detailsMsg" class="notice ok" hidden></div>
+    <button class="btn" id="outBtn" style="margin-top:14px" data-t="signOut"></button>
+  </section>
+
+  <div class="rows" style="margin-top:16px">
+    <div class="r"><span data-t="language"></span><button class="lang" onclick="toggleLang()">EN</button></div>
+    <div class="r"><span data-t="defaultCity"></span>
+      <div class="seg"><button data-city="Casablanca">Casablanca</button><button data-city="Rabat">Rabat</button></div></div>
+    <div class="r"><span data-t="location"></span><span id="locState" class="hint" style="margin:0"></span></div>
+  </div>
+  <div class="panel"><h2 data-t="privacy"></h2><p class="hint" style="margin-top:-6px;font-size:15px" data-t="privacyText"></p></div>
+  <div class="panel"><h2 data-t="forStudios"></h2><a class="go" href="owner.html" data-t="forStudiosCta"></a></div>
+  <p class="foot" data-t="about"></p>
+</main>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="strings.js"></script>
+<script src="common.js"></script>
+<script src="auth.js"></script>
+<script>
+const next = new URLSearchParams(location.search).get('next');      // e.g. back to the class being booked
+let auth = null, me = null;
+async function render() {
+  const user = await currentUser();
+  $('signedOut').hidden = !!user; $('signedIn').hidden = !user;
+  if (!user) { if (!auth) auth = mountAuth($('authBox'), { back: 'profile.html' + (next ? '?next=' + encodeURIComponent(next) : ''), onSignedIn: signedIn }); return; }
+  me = await rpc('my_profile', {});
+  $('who').textContent = t('signedInAs', { email: user.email });
+  $('hello').textContent = me.first_name ? t('welcome', { name: me.first_name }) : t('account');
+  $('pName').value = me.first_name || ''; $('pPhone').value = me.phone ? '+' + me.phone : '';
+}
+function signedIn() { if (next && /^[\w.-]+\.html(\?[\w=&%.-]*)?$/.test(next)) location.href = next; else render(); }
+$('detailsForm').onsubmit = async e => {
+  e.preventDefault();
+  const r = await rpc('save_profile', { p_first_name: $('pName').value, p_phone: $('pPhone').value });
+  const m = $('detailsMsg'); m.className = 'notice ' + (r.ok ? 'ok' : 'warn'); m.textContent = t(r.ok ? 'detailsSaved' : r.code); m.hidden = false;
+  if (r.ok) render();
+};
+$('outBtn').onclick = async () => { await db.auth.signOut(); auth = null; $('authBox').innerHTML = ''; render(); };
+
+async function locState() {
+  let s = 'locAsk';
+  try { const p = await navigator.permissions?.query({ name: 'geolocation' }); if (p) s = p.state === 'granted' ? 'locOn' : p.state === 'denied' ? 'locOff' : 'locAsk'; } catch {}
+  $('locState').textContent = t(s);
+}
+function cities() { const c = store.get('daba-city', 'Casablanca');
+  document.querySelectorAll('[data-city]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.city === c); b.onclick = () => { store.set('daba-city', b.dataset.city); cities(); }; }); }
+window.onLang = () => { locState(); auth?.relabel(); render(); };
+applyLang(); tabBar('profile'); cities(); locState(); render();
+</script>
+</body>
+</html>
