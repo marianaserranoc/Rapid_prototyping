@@ -27,7 +27,25 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 
 ---
 
-## Where we are (13 Oct 2026)
+## Submission links
+| | Link |
+|---|---|
+| Classes app (start here) | _`https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/` once deployed_ |
+| Studio space | _`https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/owner.html`_ |
+| Backup demo | `prototype/demo/` (screenshots of the full story) · _screen recording link_ |
+| Presentation | _link_ |
+| Final version | git tag `final` |
+
+## Where we are (27 Nov 2026)
+| | Status |
+|---|---|
+| **Built (v2, 28 Nov)** | Classes app with Motiva's structure (Explore list/map + near me + categories, class page, demo card payment, ticket, My bookings, Profile) and an owner dashboard (sign-up, studio location, classes by hand or **Excel import**, attendance, report). Six sub-features, each end to end (`prototype/README.md`) |
+| **Decisions to defend** | Anyone can book (newcomers-only rule removed, against Owners C, D, E); card payment is a labelled demo; the map is a hypothesis (`specs/decision-log.md`) |
+| **Validated against ground truth** | 45/45 reference cases with known answers, rerun after every change (`prototype/scores.md`); mutation checks prove the tests catch overbooking, a regular slipping through, and data exposure (`prototype/tests/mutation-checks.md`) |
+| **Security** | RLS with no direct table access, rules enforced server-side, PIN-gated owner actions, no secrets in Git, secret scan (`specs/tech-stack.md`) |
+| **Next evidence** | Round 2: a real owner releases a real class and at least 3 newcomers book (`evidence-log/user-feedback.md`, section 6) |
+
+## Where we were at the Phase 1 gate (13 Oct 2026)
 
 | | Status |
 |---|---|
@@ -68,12 +86,18 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 │   └── persona-agent.md       ← rehearsal with synthetic personas (never evidence)
 ├── specs/                     ← what we build, under which constraints
 │   ├── mission.md
-│   ├── tech-stack.md
-│   ├── roadmap.md
-│   └── 2026-10-12-off-peak-seat-booking/
-│       ├── requirements.md
-│       ├── plan.md
-│       └── validation.md
+│   ├── tech-stack.md          ← decisions, security controls, run / undo / backup
+│   ├── roadmap.md             ← phases + current behaviour
+│   ├── 2026-11-27-seat-release-and-member-list/   ← sub-feature 1 (R1, R2)
+│   ├── 2026-11-27-newcomer-booking/               ← sub-feature 2 (R3–R6)
+│   ├── 2026-11-27-attendance-and-summary/         ← sub-feature 3 (R7, R8)
+│   ├── 2026-11-28-open-seats-map/                 ← sub-feature 4 (R9, R14 near me; hypothesis)
+│   ├── 2026-11-28-owner-onboarding-and-import/    ← sub-feature 5 (R11–R13: sign-up, location, Excel)
+│   ├── 2026-11-28-demo-payment/                   ← sub-feature 6 (R10, disclosed simulation)
+│   ├── decision-log.md                            ← what we decided, and the evidence for or against
+│   └── 2026-10-12-off-peak-seat-booking/          ← original combined spec (superseded)
+├── briefs/                    ← bounded build brief per task group (1–5), with review checklist
+├── prototype/                 ← the First Working Skeleton: schema, pages, ground truth, tests, demo
 ├── booking-test/              ← two-version booking page used in the reservation test
 ├── test-brief.md              ← one-page brief of the test and interviews
 ├── downloads/                 ← AI helper prompts used
@@ -100,8 +124,7 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 │       └── hypothetical/          ← candidates not selected, kept for traceability
 ├── trial_1/                   ← first versions of opportunity, assumptions and goals (kept to show the evolution)
 ├── Venture_Skeleton _v0/      ← first skeleton page (timing hypothesis, before pivot #2)
-└── prototype/
-    └── prototype-v0.pdf       ← v1 concierge nudge test (timing hypothesis; superseded, see pivot-log #2)
+└── prototype/prototype-v0.pdf ← v1 concierge nudge test (timing hypothesis; superseded, see pivot-log #2)
 ```
 
 - **Evidence** (`evidence-log/`, Sessions 3–11): what do we know, and what supports it?
