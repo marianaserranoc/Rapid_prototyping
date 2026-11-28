@@ -7,15 +7,18 @@
 | Layer | Current choice | Why (evidence or decision) | Status |
 |---|---|---|---|
 | Phase 0 test | A static two-version booking page on GitHub Pages (`booking-test/`), sending reservations to WhatsApp; one shared spreadsheet (Microsoft 365) to count them | Test the riskiest assumption before building anything (`experiment-card.md`) | **Done**: 16/25 vs. 7/25 (`ab-test-results.md`) |
-| Goer surface | Mobile web page opened from a WhatsApp or Instagram link; no app to install | Goers discover on Instagram and book by DM (G2, G4); the A/B test ran on exactly this kind of page and 23 of 50 people reserved through it | **Decided** |
-| Owner surface | Owner releases seats by WhatsApp message or a one-screen web form | Owners are solo operators who won't take on new admin; they check bookings on their phone (Owner A); Owner E refuses any app that fills his class without him | Decided: WhatsApp first. **TBD:** web form in Phase 1 |
-| Build tool for the First Working Skeleton | One of Lovable, Bolt, v0, or VS Code with a coding agent | Course tools; pick by which produces a working booking flow fastest that the team can still read and change | **TBD** — decide at Session 16 |
-| Data storage | A hosted database with row-level access (Supabase is the course default) | Need bookings, released seats and attendance in one place | **TBD** — decide with the build tool |
-| Hosting | The build tool's hosting or GitHub Pages | Free; enough for a pilot | **TBD** |
-| Payments | None. Goers pay at the studio, as they do today | Handling money adds legal and trust risk the test doesn't need | **Decided** |
-| Confirmation | Instant message to the goer (WhatsApp in Phase 0, automatic in Phase 1) | Certainty of a place is a named barrier: G2 and G4 both gave up when a DM went unanswered | **Decided** |
-| Interface language | French first; Arabic | Not yet asked of users | **TBD** — ask in next interviews |
-| Personal data | First name and phone number only; consent at booking; deleted after the pilot | Morocco's personal-data law (Law 09-08, overseen by the CNDP) | Decided: minimise. **TBD:** confirm obligations |
+| Goer surface | Mobile web app with Motiva's structure (Explore list/map + categories, class page, My bookings, Profile), opened from the map or a WhatsApp/Instagram link; no app to install | Goers discover on Instagram and book by DM (G2, G4); the A/B test ran on exactly this kind of page and 23 of 50 people reserved through it | **Decided** |
+| Owner surface | Owner dashboard (`prototype/web/owner.html`): sign-up with invite code, Today, Classes (form + Excel import), Attendance, Report, Studio (profile + map pin); works on phone and laptop | Owners are solo operators who check bookings on their phone (Owner A); Owner E refuses anything that fills his class without him, so the owner does every release by hand | **Decided** (27 Nov) |
+| Build tool for the First Working Skeleton | Plain HTML/JS pages + SQL functions, written with a coding agent (Claude) from the specs | Smallest stack the team can read line by line and defend; every rule lives in one SQL file that the ground-truth set tests directly. Lovable/Bolt rejected: harder to show a spec trail and to test the no-overbooking rule | **Decided** (27 Nov) |
+| Data storage | Supabase (Postgres), free tier. Schema and every rule in `prototype/supabase/schema.sql` | Course default; row locks make R5 (no overbooking) provable (GT-B03); Row Level Security blocks direct table access | **Decided** (27 Nov) |
+| Hosting | GitHub Pages, same as `booking-test/` | Free, already used for the A/B test page, deploys from the repo | **Decided** (27 Nov) |
+| Map (R9) | Leaflet 1.9 (bundled in `web/vendor/leaflet/`) with CARTO Voyager tiles from OpenStreetMap data; attribution shown | Free, no API key, no account; enough for a pilot. Google Maps rejected: needs a billing account and a key | **Decided** (28 Nov). Check CARTO's free-use terms before any public launch |
+| Payments | Real: pay at the studio. Plus a **demo** card step, labelled on screen, that records only the choice and never sends card data (R10) | Stripe doesn't support Moroccan merchants; the Moroccan gateway (CMI) needs a bank merchant contract; money adds legal and trust risk | **Decided** (28 Nov). Next decision: CMI direct vs. a local aggregator, if pilot owners want prepayment |
+| Excel import | Own reader in the browser (`web/xlsx-lite.js`, built-in unzip) + downloadable template | The usual `xlsx` 0.18.5 npm package has known vulnerabilities (prototype pollution, ReDoS); the fixed version isn't on npm | **Decided** (28 Nov) |
+| Owner sign-up | Invite code (hashed in `app_setting`) + 6–10 digit PIN (bcrypt) | Pilot only: stops strangers creating studios without building full accounts | **Decided**. Before launch: real accounts (Supabase Auth, phone OTP) |
+| Location | Goer "near me": browser geolocation, used on the phone only, never sent. Owner: tap/drag a pin or use device location; stored as lat/lng | Sort by distance without collecting location data | **Decided** |
+| Confirmation | Instant on-screen confirmation + one tap to send it to the goer's own WhatsApp (pre-filled `wa.me` message with time, address, cancellation rule and cancel link) | Certainty of a place is a named barrier: G2 and G4 both gave up when a DM went unanswered | **Decided. Disclosed limit:** the message is goer-initiated, not sent automatically. Automatic sending needs a WhatsApp Business API provider (e.g. Twilio) and a verified sender: next step if the pilot shows people miss confirmations |
+| Interface language | French by default, English toggle | French is the working language of Casablanca/Rabat studios; English for the course demo | Decided for the pilot. **TBD:** Arabic/Darija, ask pilot users |rsonal-data law (Law 09-08, overseen by the CNDP) | Decided: minimise. **TBD:** confirm obligations |
 
 ## AI Fit Decision — where AI belongs and where it does not
 
@@ -34,6 +37,38 @@
 
 ## Run rules
 - One repository; specs in `specs/` are the source of truth for what gets built.
-- No keys, tokens or phone numbers in Git; use the build tool's secret settings and keep `.env` out of the repo.
+## Security controls (rubric: no secrets, bounded permissions, untrusted input handled)
+| Control | How | Proof |
+|---|---|---|
+| No direct table access | RLS on all five tables, no policies; `anon` can only execute 16 named functions | GT-B08 (anon `select` on `booking` is denied); mutation M3 in `prototype/tests/mutation-checks.md` |
+| Rules enforced on the server, not the page | Seat count, price, import validation and payment values live in SQL, not JS | GT-B02, GT-F03, GT-G02 |
+| No card data | Card fields have no name, are checked on the phone and cleared; the booking stores only `studio` / `card_demo` | GT-G03; browser run checks the request body |
+| Strangers can't create studios | Invite code checked inside `owner_signup` | GT-E02; mutation M7 |
+| No overbooking under concurrency | `select … for update` on the class row | GT-B03, 20 concurrent runs; mutation M1 |
+| Owner actions need the studio PIN | PIN stored as bcrypt hash (`pgcrypto`); checked inside every owner function | GT-A01b, GT-C06, GT-E06, GT-F07 |
+| Untrusted input | Phone normalised and length-checked; names trimmed; seats 1–50; price 1–5,000; location inside Morocco; import rows validated one by one; max 200 rows; page output escaped (`esc()`) | GT-B05, GT-E05, GT-F05, GT-F06 |
+| Data minimisation | First name + phone only; public functions never return them; owner sees first name + last 3 digits | GT-B08 |
+| No secrets in Git | `.gitignore` for `.env`; only the publishable (anon) key in `web/config.js`, which is public by design; secret scan | `node prototype/tests/secret-scan.mjs` |
+
+## Run, undo and backup
+| | Steps |
+|---|---|
+| **Run (deploy)** | 1. Supabase → new project → SQL editor → run `prototype/supabase/schema.sql`. 2. Set the owner invite code (SQL in `prototype/README.md`; never commit it). 3. Put the project URL and publishable key in `prototype/web/config.js`. 4. Push; GitHub Pages serves `prototype/web/`. 5. Owners sign up themselves at `owner.html`. |
+| **Run (local, no Supabase)** | `cd prototype && npm install`, then `npm test` (ground truth) and `node tests/dev-server.mjs` + `python3 tests/e2e_demo.py` (browser run). Needs a local Postgres. |
+| **Undo** | Run `prototype/supabase/undo.sql` (drops all Daba tables and functions); revert `config.js`. The A/B test page in `booking-test/` is unaffected. |
+| **Backup demo** | `prototype/demo/` screenshots of the full story from `tests/e2e_demo.py`; record a screen video before the defence. |
+
+## Known limits (stated, not hidden)
+- **Ramadan:** Morocco moves to UTC+0. Times are saved and shown at UTC+1; during Ramadan the owner must enter times one hour later, or we add a timezone switch.
+- **PIN brute force:** no rate limit yet. Acceptable for a 2–3 studio pilot with 6+ digit PINs; add a lockout before more studios.
+- **Confirmation is goer-initiated on WhatsApp** (see table above).
+- **No automated return-visit tracking** across weeks (roadmap Phase 4).
+- **Anyone can book (28 Nov):** the newcomers-only rule was removed by team decision, against Owners C, D, E (`decision-log.md`).
+- **Card payment is a demo:** no money moves.
+- **Invite code is shared:** anyone with it can create a studio; rotate it after the pilot. Lost PIN: reset in SQL.
+- **CARTO tiles:** free for low traffic; check terms before a public launch.
+- **Demo studios:** `supabase/demo-seed.sql` adds fictional studios labelled "(démo)" for the presentation. Not evidence; remove with `demo-unseed.sql` before a real pilot.
+
+- No secret keys, database passwords, PINs or phone numbers in Git. The Supabase publishable (anon) key is the one exception: it is public by design and grants nothing beyond the 11 functions.
 - Commit small, with a message saying which requirement it serves.
 - Every phase ends with the checks in that feature's `validation.md` passing.
