@@ -11,6 +11,17 @@ create temp table t1 as select book_seat('aaaaaaaa-0000-0000-0000-000000000001',
 create temp table t2 as select book_seat('aaaaaaaa-0000-0000-0000-000000000003','Hiba','0611000001') as r;
 create temp table t3 as select book_seat('aaaaaaaa-0000-0000-0000-000000000004','Sara','0622000002','studio','fail@example.com') as r;
 update released_class set starts_at = date_trunc('day', now()) + interval '2 days 10 hours' where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+-- R21/R22: someone the owner just marked as came (has an email)
+insert into booking (id, class_id, first_name, phone, email, status) values
+  ('bbbbbbbb-0000-0000-0000-0000000000a4','aaaaaaaa-0000-0000-0000-000000000005','Nour','212600000044','nour@test.daba','attended');
+-- R24: full 1-seat class, its booking cancelled, one person waiting
+insert into booking (id, class_id, first_name, phone, status, cancelled_at) values
+  ('bbbbbbbb-0000-0000-0000-0000000000a5','aaaaaaaa-0000-0000-0000-000000000002','Kenza','212600000055','cancelled', now());
+insert into waitlist (class_id, first_name, phone, email) values ('aaaaaaaa-0000-0000-0000-000000000002','Lina','212600000066','lina@test.daba');
+-- R19: a class that ended about 2 h ago with one booking not marked yet
+insert into released_class (id, studio_id, starts_at, duration_min, class_type, instructor, price_mad, seats_released)
+  values ('aaaaaaaa-0000-0000-0000-0000000000e1','11111111-1111-1111-1111-111111111111', now() - interval '3 hours', 50, 'Evening Reformer', 'Salma', 300, 3);
+insert into booking (class_id, first_name, phone) values ('aaaaaaaa-0000-0000-0000-0000000000e1','Rania','212600000088');
 select json_build_object('b1',(select r->>'booking_id' from t1),'t1',(select r->>'cancel_token' from t1),
                          'b2',(select r->>'booking_id' from t2),'b3',(select r->>'booking_id' from t3));
 SQL
