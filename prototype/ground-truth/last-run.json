@@ -1,8 +1,8 @@
 {
-  "when": "2026-11-28 17:43 UTC",
-  "commit": "a768599",
-  "passed": 51,
-  "total": 51,
+  "when": "2026-11-29 16:54 UTC",
+  "commit": "5c632c4",
+  "passed": 56,
+  "total": 56,
   "results": [
     {
       "id": "GT-A01",
@@ -120,6 +120,41 @@
       "id": "GT-C06",
       "req": "R7",
       "what": "Another studio's owner cannot mark attendance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C07",
+      "req": "R17",
+      "what": "Report: Daba fee = 15% of every charged booking (came + no-shows), first visits, what the studio keeps",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C08",
+      "req": "R17",
+      "what": "Every attended Daba booking is charged, including a returning person (marked as not a first visit)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C09",
+      "req": "R17",
+      "what": "A no-show is charged; correcting it to came keeps the fee and adds revenue",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C10",
+      "req": "R17",
+      "what": "Cancelling before the cutoff is free; cancelling after it is a charged late cancellation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-C11",
+      "req": "R17",
+      "what": "A booking can't be cancelled after the class has started",
       "pass": true,
       "detail": ""
     },
