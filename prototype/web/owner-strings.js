@@ -46,6 +46,8 @@ Object.assign(window.STRINGS.fr, {
   reportTitle: 'Bilan de la semaine', weekOf: 'Semaine du', show: 'Afficher',
   sReleased: 'Places ouvertes', sBooked: 'Réservées', sAttended: 'Venus', sNoShow: 'Absents', sRevenue: 'Revenus des présents',
   fillRate: 'Taux de remplissage', revenueNote: 'Prix × personnes venues. Paiements par carte : démo, aucun argent réel.',
+  sFirstVisits: 'Premières visites', sDabaFee: 'Frais Daba ({pct} %)', sYouKeep: 'Vous gardez', firstVisit: 'première visite',
+  sLate: 'Annul. tardives', feeNote: 'Frais Daba : {pct} % du prix de chaque réservation Daba : venus, absents et annulations moins de {h} h avant le cours. Les annulations à temps ne sont pas facturées. Non facturés pendant le pilote.',
   // studio
   studioTitle: 'Votre studio', cancelRuleLabel: 'Règle d’annulation', locTitle: 'Emplacement sur la carte',
   locHelp: 'Touchez la carte ou déplacez l’épingle sur l’entrée de votre studio.', useMyLoc: 'Utiliser ma position actuelle',
@@ -95,6 +97,8 @@ Object.assign(window.STRINGS.en, {
   reportTitle: 'Weekly report', weekOf: 'Week of', show: 'Show',
   sReleased: 'Seats released', sBooked: 'Booked', sAttended: 'Came', sNoShow: 'No-shows', sRevenue: 'Revenue from attendees',
   fillRate: 'Fill rate', revenueNote: 'Price × people who came. Card payments are a demo: no real money.',
+  sFirstVisits: 'First visits', sDabaFee: 'Daba fee ({pct}%)', sYouKeep: 'You keep', firstVisit: 'first visit',
+  sLate: 'Late cancels', feeNote: 'Daba fee: {pct}% of the price of every Daba booking: people who came, no-shows, and cancellations less than {h} h before class. Cancelling in time is free. Not charged during the pilot.',
   studioTitle: 'Your studio', cancelRuleLabel: 'Cancellation rule', locTitle: 'Location on the map',
   locHelp: 'Tap the map or drag the pin to your studio’s entrance.', useMyLoc: 'Use my current location',
   locNotSet: 'Not placed yet', save: 'Save', saved: 'Saved.', bad_location: 'That location isn’t in Morocco.',
