@@ -42,7 +42,9 @@ check("GT-N07", "Cancellation: goer and owner get an email; no WhatsApp", s.leng
 // N08 attendance change ignored
 await reset();
 r = await handle(B({ type: "UPDATE", table: "booking", record: { id: ids.b1, status: "attended" }, old_record: { status: "booked" } }));
-check("GT-N08", "Attendance updates send nothing", (await r.json()).ignored === true && (await sent()).length === 0);
+await reset();
+r = await handle(B({ type: "UPDATE", table: "booking", record: { id: ids.b1, status: "no_show" }, old_record: { status: "booked" } }));
+check("GT-N08", "A no-show update sends nothing", (await r.json()).ignored === true && (await sent()).length === 0);
 
 // N09 Brevo failure on goer → logged failed, owner still emailed
 await reset();
@@ -51,6 +53,37 @@ j = await r.json();
 const f = j.results.find((x: any) => x.audience === "goer" && x.channel === "email");
 const o = j.results.find((x: any) => x.audience === "owner");
 check("GT-N09", "If the goer's email fails, it is logged as failed and the owner is still emailed", f?.status === "failed" && o?.status === "sent", JSON.stringify(j));
+
+// N10–N11 thank-you + feedback + next classes when marked "came" (R21, R22)
+const A4 = "bbbbbbbb-0000-0000-0000-0000000000a4";
+await reset();
+r = await handle(B({ type: "UPDATE", table: "booking", record: { id: A4, status: "attended" }, old_record: { status: "booked" } }));
+s = await sent(); const th = s[0];
+const nextLinks = (th?.html.match(/class\.html\?c=/g) ?? []).length;
+check("GT-N10", "Marked as came: one email with Yes/No feedback links and up to 3 next classes at the studio",
+  s.length === 1 && th.to === "nour@test.daba" && /fb=yes/.test(th.html) && /fb=no/.test(th.html) && nextLinks >= 1 && nextLinks <= 3,
+  JSON.stringify({ n: s.length, to: th?.to, nextLinks }));
+await reset();
+r = await handle(B({ type: "UPDATE", table: "booking", record: { id: A4, status: "attended" }, old_record: { status: "no_show" } }));
+check("GT-N11", "Marked as came again after a correction: no second email", (await r.json()).ignored === true && (await sent()).length === 0);
+
+// N12 waitlist: a seat opened on a full class
+await reset();
+r = await handle(B({ type: "UPDATE", table: "booking", record: { id: "bbbbbbbb-0000-0000-0000-0000000000a5", status: "cancelled" }, old_record: { status: "booked" } }));
+s = await sent(); const wl = s.find((x) => x.to === "lina@test.daba");
+check("GT-N12", "Cancellation on a full class: the first person waiting gets 'a seat opened' with a booking link",
+  !!wl && /place/i.test(wl.subject) && wl.html.includes("class.html?c=aaaaaaaa-0000-0000-0000-000000000002"), JSON.stringify(s.map((x) => [x.to, x.subject])));
+
+// N13–N14 scheduled "mark who came" (R19)
+await reset();
+r = await handle(B({ type: "tick" })); j = await r.json(); s = await sent();
+const nu = s.find((x) => x.to === "owner.x@test.daba");
+r = await handle(B({ type: "tick" })); const j2 = await r.json();
+check("GT-N13", "Scheduled run: the owner gets one 'who came?' email linking to that class; a second run sends nothing",
+  j.classes === 1 && !!nu && nu.html.includes("owner.html#attend=aaaaaaaa-0000-0000-0000-0000000000e1") && j2.classes === 0,
+  JSON.stringify({ j, j2, s: s.map((x) => [x.to, x.subject]) }));
+r = await handle(new Request("http://fn", { method: "POST", body: JSON.stringify({ type: "tick" }) }));
+check("GT-N14", "Scheduled calls without the secret are refused", r.status === 401, String(r.status));
 
 console.log(`\nNotify score: ${n - fails}/${n}`);
 Deno.exit(fails ? 1 : 0);
