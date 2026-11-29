@@ -545,6 +545,248 @@
    ]
   },
   {
+   "id": "GT-C07",
+   "req": "R17",
+   "what": "Report: Daba fee = 15% of every charged booking (came + no-shows), first visits, what the studio keeps",
+   "steps": [
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "2026-11-18"
+     ],
+     "expect": {
+      "totals": {
+       "revenue_mad": 900,
+       "charged": 4,
+       "first_visits": 3,
+       "fee_pct": 15,
+       "daba_fee_mad": 180,
+       "you_keep_mad": 720
+      },
+      "classes": [
+       {
+        "charged": 2,
+        "daba_fee_mad": 90
+       },
+       {
+        "charged": 2,
+        "daba_fee_mad": 90
+       }
+      ]
+     },
+     "as": "owner_x"
+    }
+   ]
+  },
+  {
+   "id": "GT-C08",
+   "req": "R17",
+   "what": "Every attended Daba booking is charged, including a returning person (marked as not a first visit)",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Amal",
+      "0620000001"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "bk"
+    },
+    {
+     "call": "owner_mark",
+     "args": [
+      "$saved.bk.booking_id",
+      "attended"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "as": "owner_x"
+    },
+    {
+     "call": "owner_bookings",
+     "args": [
+      "$C_OPEN"
+     ],
+     "expect": {
+      "bookings": [
+       {
+        "first_visit": false
+       }
+      ]
+     },
+     "as": "owner_x"
+    },
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "$DAYS+2"
+     ],
+     "expect": {
+      "totals": {
+       "attended": 1,
+       "first_visits": 0,
+       "daba_fee_mad": 45,
+       "you_keep_mad": 255
+      }
+     },
+     "as": "owner_x"
+    }
+   ]
+  },
+  {
+   "id": "GT-C09",
+   "req": "R17",
+   "what": "A no-show is charged; correcting it to came keeps the fee and adds revenue",
+   "steps": [
+    {
+     "call": "owner_bookings",
+     "args": [
+      "$W2"
+     ],
+     "expect": {
+      "bookings": [
+       {
+        "first_visit": true
+       },
+       {
+        "first_visit": true
+       }
+      ]
+     },
+     "as": "owner_x"
+    },
+    {
+     "call": "owner_mark",
+     "args": [
+      "$B5",
+      "attended"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "as": "owner_x"
+    },
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "2026-11-18"
+     ],
+     "expect": {
+      "totals": {
+       "first_visits": 4,
+       "charged": 4,
+       "daba_fee_mad": 180,
+       "you_keep_mad": 1020
+      }
+     },
+     "as": "owner_x"
+    }
+   ]
+  },
+  {
+   "id": "GT-C10",
+   "req": "R17",
+   "what": "Cancelling before the cutoff is free; cancelling after it is a charged late cancellation",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Lina",
+      "0655001122"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "early"
+    },
+    {
+     "call": "cancel_booking",
+     "args": [
+      "$saved.early.cancel_token"
+     ],
+     "expect": {
+      "ok": true,
+      "late": false
+     }
+    },
+    {
+     "sql": "update studio set cancel_cutoff_hours = 48 where id = '11111111-1111-1111-1111-111111111111' returning cancel_cutoff_hours",
+     "expect": {
+      "cancel_cutoff_hours": 48
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Kenza",
+      "0655003344"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "late"
+    },
+    {
+     "call": "cancel_booking",
+     "args": [
+      "$saved.late.cancel_token"
+     ],
+     "expect": {
+      "ok": true,
+      "late": true
+     }
+    },
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "$DAYS+2"
+     ],
+     "expect": {
+      "totals": {
+       "late_cancel": 1,
+       "charged": 1,
+       "daba_fee_mad": 45,
+       "revenue_mad": 0
+      }
+     },
+     "as": "owner_x"
+    }
+   ]
+  },
+  {
+   "id": "GT-C11",
+   "req": "R17",
+   "what": "A booking can't be cancelled after the class has started",
+   "steps": [
+    {
+     "sql": "insert into booking (class_id, first_name, phone, cancel_token) values ('aaaaaaaa-0000-0000-0000-000000000005','Late','212620000009','cccccccc-0000-0000-0000-000000000001') returning status",
+     "expect": {
+      "status": "booked"
+     }
+    },
+    {
+     "call": "cancel_booking",
+     "args": [
+      "cccccccc-0000-0000-0000-000000000001"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "past"
+     }
+    }
+   ]
+  },
+  {
    "id": "GT-D01",
    "req": "R9",
    "what": "Listed open class appears on the map with its studio location",
