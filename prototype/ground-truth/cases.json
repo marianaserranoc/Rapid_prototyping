@@ -1827,6 +1827,548 @@
      "expect_error": "permission denied"
     }
    ]
+  },
+  {
+   "id": "GT-P01",
+   "req": "R23",
+   "what": "Repeat a release every week for 4 weeks: 4 classes, 7 days apart",
+   "steps": [
+    {
+     "call": "owner_release",
+     "args": [
+      "$X",
+      "$DAYS+3",
+      "Repeat Reformer",
+      "Salma",
+      300,
+      2,
+      true,
+      "reformer",
+      50,
+      4
+     ],
+     "expect": {
+      "ok": true,
+      "weeks": 4
+     },
+     "as": "owner_x"
+    },
+    {
+     "sql": "select count(*)::int n, (extract(epoch from max(starts_at)-min(starts_at))/86400)::int span, count(distinct price_mad)::int prices, count(distinct seats_released)::int seats from released_class where class_type='Repeat Reformer'",
+     "expect": {
+      "n": 4,
+      "span": 21,
+      "prices": 1,
+      "seats": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-P02",
+   "req": "R23",
+   "what": "Repeat outside 1–12 weeks is refused",
+   "steps": [
+    {
+     "call": "owner_release",
+     "args": [
+      "$X",
+      "$DAYS+3",
+      "Repeat X",
+      "Salma",
+      300,
+      2,
+      true,
+      "reformer",
+      50,
+      13
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_weeks"
+     },
+     "as": "owner_x"
+    },
+    {
+     "call": "owner_release",
+     "args": [
+      "$X",
+      "$DAYS+3",
+      "Repeat X",
+      "Salma",
+      300,
+      2,
+      true,
+      "reformer",
+      50,
+      0
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_weeks"
+     },
+     "as": "owner_x"
+    }
+   ]
+  },
+  {
+   "id": "GT-P03",
+   "req": "R22",
+   "what": "Someone who came before and comes again counts as 'came back' in the report",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_OPEN",
+      "Amal",
+      "0620000001"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "bk"
+    },
+    {
+     "call": "owner_mark",
+     "args": [
+      "$saved.bk.booking_id",
+      "attended"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "as": "owner_x"
+    },
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "$DAYS+2"
+     ],
+     "expect": {
+      "totals": {
+       "attended": 1,
+       "first_visits": 0,
+       "came_back": 1
+      }
+     },
+     "as": "owner_x"
+    },
+    {
+     "call": "owner_summary",
+     "args": [
+      "$X",
+      "2026-11-18"
+     ],
+     "expect": {
+      "totals": {
+       "came_back": 0
+      },
+      "classes": [
+       {
+        "came_back": 0
+       },
+       {
+        "came_back": 0
+       }
+      ]
+     },
+     "as": "owner_x"
+    }
+   ]
+  },
+  {
+   "id": "GT-P04",
+   "req": "R21",
+   "what": "Feedback from someone who came is saved; the last answer wins, the note is kept",
+   "steps": [
+    {
+     "sql": "update booking set cancel_token = uuid 'cccccccc-0000-0000-0000-0000000000f1' where id='bbbbbbbb-0000-0000-0000-000000000001' returning status",
+     "expect": {
+      "status": "attended"
+     }
+    },
+    {
+     "call": "give_feedback",
+     "args": [
+      "cccccccc-0000-0000-0000-0000000000f1",
+      "no",
+      null
+     ],
+     "expect": {
+      "ok": true,
+      "feedback": "no"
+     }
+    },
+    {
+     "call": "give_feedback",
+     "args": [
+      "cccccccc-0000-0000-0000-0000000000f1",
+      "yes",
+      "Great coach, would pay full price"
+     ],
+     "expect": {
+      "ok": true,
+      "feedback": "yes"
+     }
+    },
+    {
+     "call": "my_booking",
+     "args": [
+      "cccccccc-0000-0000-0000-0000000000f1"
+     ],
+     "expect": {
+      "feedback": "yes",
+      "feedback_note": "Great coach, would pay full price"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-P05",
+   "req": "R21",
+   "what": "Feedback is refused for a booking that didn't attend, or with an unknown answer",
+   "steps": [
+    {
+     "sql": "update booking set cancel_token = uuid 'cccccccc-0000-0000-0000-0000000000f1' where id='bbbbbbbb-0000-0000-0000-000000000005' returning status",
+     "expect": {
+      "status": "no_show"
+     }
+    },
+    {
+     "call": "give_feedback",
+     "args": [
+      "cccccccc-0000-0000-0000-0000000000f1",
+      "yes",
+      null
+     ],
+     "expect": {
+      "ok": false,
+      "code": "not_attended"
+     }
+    },
+    {
+     "call": "give_feedback",
+     "args": [
+      "cccccccc-0000-0000-0000-0000000000f1",
+      "maybe",
+      null
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_answer"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-P06",
+   "req": "R24",
+   "what": "Waitlist: only full classes; once per phone; not for someone already booked",
+   "steps": [
+    {
+     "call": "join_waitlist",
+     "args": [
+      "$C_LAST",
+      "Lina",
+      "0655001122",
+      "lina@test.daba"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "open"
+     }
+    },
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_LAST",
+      "Kenza",
+      "0655003344"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "join_waitlist",
+     "args": [
+      "$C_LAST",
+      "Lina",
+      "0655001122",
+      "lina@test.daba"
+     ],
+     "expect": {
+      "ok": true,
+      "code": "waitlisted",
+      "position": 1
+     }
+    },
+    {
+     "call": "join_waitlist",
+     "args": [
+      "$C_LAST",
+      "Lina",
+      "+212 655 001 122",
+      "lina@test.daba"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "already_waiting"
+     }
+    },
+    {
+     "call": "join_waitlist",
+     "args": [
+      "$C_LAST",
+      "Kenza",
+      "0655003344",
+      "k@test.daba"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "already_booked"
+     }
+    },
+    {
+     "call": "join_waitlist",
+     "args": [
+      "$C_LAST",
+      "Noor",
+      "0655009999",
+      "not-an-email"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "bad_email"
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-P07",
+   "req": "R24",
+   "what": "When a seat frees up, the first waiting person is picked once",
+   "steps": [
+    {
+     "call": "book_seat",
+     "args": [
+      "$C_LAST",
+      "Kenza",
+      "0655003344"
+     ],
+     "expect": {
+      "ok": true
+     },
+     "save": "k"
+    },
+    {
+     "call": "join_waitlist",
+     "args": [
+      "$C_LAST",
+      "Lina",
+      "0655001122",
+      "lina@test.daba"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "call": "join_waitlist",
+     "args": [
+      "$C_LAST",
+      "Omar",
+      "0655002233",
+      "omar@test.daba"
+     ],
+     "expect": {
+      "ok": true,
+      "position": 2
+     }
+    },
+    {
+     "sql": "select claim_waitlist('aaaaaaaa-0000-0000-0000-000000000002') is null as none",
+     "expect": {
+      "none": true
+     }
+    },
+    {
+     "call": "cancel_booking",
+     "args": [
+      "$saved.k.cancel_token"
+     ],
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "sql": "select claim_waitlist('aaaaaaaa-0000-0000-0000-000000000002')->>'first_name' as who",
+     "expect": {
+      "who": "Lina"
+     }
+    },
+    {
+     "sql": "select claim_waitlist('aaaaaaaa-0000-0000-0000-000000000002')->>'first_name' as who",
+     "expect": {
+      "who": "Omar"
+     }
+    },
+    {
+     "sql": "select claim_waitlist('aaaaaaaa-0000-0000-0000-000000000002') is null as none",
+     "expect": {
+      "none": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-P08",
+   "req": "R19, R21, R24",
+   "what": "Server-only functions can't be called from the web",
+   "steps": [
+    {
+     "call": "claim_attendance_nudges",
+     "args": [],
+     "expect_error": "permission denied"
+    },
+    {
+     "call": "claim_waitlist",
+     "args": [
+      "$C_LAST"
+     ],
+     "expect_error": "permission denied",
+     "as": "goer"
+    },
+    {
+     "call": "claim_thanks",
+     "args": [
+      "$B1"
+     ],
+     "expect_error": "permission denied",
+     "as": "owner_x"
+    }
+   ]
+  },
+  {
+   "id": "GT-P09",
+   "req": "R19",
+   "what": "'Mark who came' picks classes that ended about 1 h+ ago with unmarked bookings, within 3 days, once",
+   "steps": [
+    {
+     "sql": "with c as (insert into released_class (id, studio_id, starts_at, duration_min, class_type, instructor, price_mad, seats_released) values\n     ('aaaaaaaa-0000-0000-0000-0000000000e1','11111111-1111-1111-1111-111111111111', now() - interval '3 hours', 50, 'Ended', 'Salma', 300, 3),\n     ('aaaaaaaa-0000-0000-0000-0000000000e2','11111111-1111-1111-1111-111111111111', now() - interval '3 hours', 50, 'AllMarked', 'Salma', 300, 3),\n     ('aaaaaaaa-0000-0000-0000-0000000000e3','11111111-1111-1111-1111-111111111111', now() - interval '5 days', 50, 'Old', 'Salma', 300, 3),\n     ('aaaaaaaa-0000-0000-0000-0000000000e4','11111111-1111-1111-1111-111111111111', now() - interval '60 minutes', 50, 'JustEnded', 'Salma', 300, 3) returning id),\n   b as (insert into booking (class_id, first_name, phone, status) values\n     ('aaaaaaaa-0000-0000-0000-0000000000e1','A','212600000101','booked'),\n     ('aaaaaaaa-0000-0000-0000-0000000000e2','B','212600000102','attended'),\n     ('aaaaaaaa-0000-0000-0000-0000000000e3','C','212600000103','booked'),\n     ('aaaaaaaa-0000-0000-0000-0000000000e4','D','212600000104','booked') returning id)\n   select (select count(*) from c)::int + (select count(*) from b)::int as n",
+     "expect": {
+      "n": 8
+     }
+    },
+    {
+     "sql": "select claim_attendance_nudges()::jsonb::text as ids",
+     "expect": {
+      "ids": "[\"aaaaaaaa-0000-0000-0000-0000000000e1\"]"
+     }
+    },
+    {
+     "sql": "select json_array_length(claim_attendance_nudges()) as n",
+     "expect": {
+      "n": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-P10",
+   "req": "R20",
+   "what": "The pilot dashboard is refused to accounts that aren't on the Daba team",
+   "steps": [
+    {
+     "call": "pilot_metrics",
+     "args": [
+      "2026-11-16",
+      "2026-11-22"
+     ],
+     "expect": {
+      "ok": false,
+      "code": "not_team"
+     },
+     "as": "owner_x"
+    },
+    {
+     "call": "pilot_metrics",
+     "args": [
+      "2026-11-16",
+      "2026-11-22"
+     ],
+     "expect_error": "permission denied"
+    }
+   ]
+  },
+  {
+   "id": "GT-P11",
+   "req": "R20",
+   "what": "Pilot dashboard numbers for the reference week",
+   "steps": [
+    {
+     "sql": "insert into team_member (email) values ('Goer@test.daba') returning email",
+     "expect": {
+      "email": "Goer@test.daba"
+     }
+    },
+    {
+     "call": "pilot_metrics",
+     "args": [
+      "2026-11-16",
+      "2026-11-22"
+     ],
+     "as": "goer",
+     "expect": {
+      "ok": true,
+      "totals": {
+       "classes": 2,
+       "released": 6,
+       "booked": 4,
+       "came": 3,
+       "no_show": 1,
+       "extra_per_class": 1.5,
+       "show_up_pct": 75,
+       "studios": 1,
+       "daba_fee_mad": 180
+      },
+      "studios": [
+       {
+        "name": "Studio Atlas (test)",
+        "classes": 2,
+        "came": 3,
+        "came_back": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "GT-P12",
+   "req": "R21",
+   "what": "The thank-you email is claimed once per booking, only for people who came",
+   "steps": [
+    {
+     "sql": "select claim_thanks('bbbbbbbb-0000-0000-0000-000000000001') as ok",
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "sql": "select claim_thanks('bbbbbbbb-0000-0000-0000-000000000001') as ok",
+     "expect": {
+      "ok": false
+     }
+    },
+    {
+     "sql": "select claim_thanks('bbbbbbbb-0000-0000-0000-000000000005') as ok",
+     "expect": {
+      "ok": false
+     }
+    }
+   ]
   }
  ],
  "row_sets": {
