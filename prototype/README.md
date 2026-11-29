@@ -11,6 +11,8 @@ One critical feature, *booking a quiet class at full price*, built as end-to-end
 | 5 | Owner sign-up, studio location, Excel import (R11–R13) | `specs/2026-11-28-owner-onboarding-and-import/` | `owner.html` | GT-E01–E06, GT-F01–F07 |
 | 6 | Demo card payment (R10, disclosed simulation) | `specs/2026-11-28-demo-payment/` | `class.html` → Payment | GT-G01–G04 |
 | 7 | Accounts + automatic confirmations (R11 v3, R15, R16) | `specs/2026-11-28-accounts-and-confirmations/` | `profile.html`, `owner.html`, emails, WhatsApp | GT-E01–E06, GT-H01–H06, GT-N01–N09 |
+| 8 | Daba fee (R17, proposed, not charged) | `specs/2026-11-29-daba-fee/` | `owner.html` → Report | GT-C07–C11 |
+| 9 | Pilot features: who-came email, team dashboard, feedback, next class / came back, weekly repeat, waitlist (R19–R24) | `specs/2026-11-29-pilot-features/` | `owner.html`, `class.html`, `team.html`, emails | GT-P01–P12, GT-N10–N14 |
 
 Decisions and the evidence each rests on or goes against: `specs/decision-log.md`.
 
@@ -21,6 +23,7 @@ Decisions and the evidence each rests on or goes against: `specs/decision-log.md
 | `class.html?c=<id>` | Anyone | Class, mini map, directions, booking, payment, ticket (`?t=<token>` reopens a ticket) |
 | `bookings.html` | Anyone | Tickets booked on this phone |
 | `profile.html` | Anyone | Account (sign in / create / reset password, saved details), language, default city, location, privacy |
+| `team.html` | Daba team | Pilot dashboard across studios vs. the Phase 2/4 targets (R20). Only emails in the `team_member` table |
 | `owner.html` | Studio owner | Account → create studio (invite code), Today, Classes (form + Excel import), Attendance, Report, Studio (location, email notifications) |
 
 ## What's here
@@ -74,6 +77,12 @@ prototype/
 3. **Database → Webhooks** (enable if asked) → *Create a new hook*: name `booking_notify`, table `booking`, events **Insert** and **Update**, type **HTTP Request**, method **POST**, URL `https://xbatdsrcvqoutxnllxvf.supabase.co/functions/v1/notify`, headers `Content-Type: application/json` and `x-webhook-secret: <same WEBHOOK_SECRET>`.
 4. Test: book a class on the live site with your email → check your inbox (and spam). In SQL: `select * from notification_log order by id desc limit 10;`
 
+### C2. Pilot features (29 Nov: R19–R24)
+1. **SQL Editor:** run `supabase/schema.sql` again (safe to re-run; keeps data). Then add the team: `insert into team_member (email) values ('you@example.com'), ('teammate@example.com');`
+2. **Edge Functions → notify:** paste the new `supabase/functions/notify/index.ts` and deploy again. The webhook from step C already sends the "came" and "cancelled" updates it needs.
+3. **"Who came?" email every 15 min:** follow `supabase/cron.sql` (turn on pg_cron + pg_net, put the webhook secret in Vault as `daba_webhook_secret`, run the file once).
+4. Open `team.html` signed in with a team email.
+
 ### D. WhatsApp (Meta Cloud API, optional)
 1. developers.facebook.com → My Apps → Create app → *Business* → add **WhatsApp** → *API Setup*.
 2. Under "To", add and verify up to 5 phone numbers that will receive messages (the free test number can't message anyone else).
@@ -81,7 +90,7 @@ prototype/
 4. Edge Functions → Secrets: `WHATSAPP_PHONE_ID`, `WHATSAPP_TOKEN`. Optional: `WHATSAPP_TEMPLATE` + `WHATSAPP_LANG` for an approved custom template with 4 body variables (name, class, when, studio); otherwise Meta's `hello_world` template is sent.
 5. Each booking then WhatsApps the goer's number if it's one of the verified ones; others are logged as failed.
 
-**Undo:** `supabase/undo.sql` removes the tables and functions; delete the webhook and the `notify` function in the dashboard.
+**Undo:** `supabase/undo.sql` removes the tables and functions; delete the webhook and the `notify` function in the dashboard, and stop the scheduler with `select cron.unschedule('daba-tick');`.
 
 ## Test locally (no Supabase needed)
 Needs Node 18+, Python 3 with Playwright and openpyxl, and a local Postgres.
@@ -89,7 +98,7 @@ Needs Node 18+, Python 3 with Playwright and openpyxl, and a local Postgres.
 cd prototype && npm install
 export DATABASE_URL=postgres://user:pass@localhost:5432/daba_test   # a throwaway local database
 npm test                                   # 51 database cases → scores.md
-tests/notify-test.sh                       # 9 message cases (needs deno)
+tests/notify-test.sh                       # 14 message cases (needs deno)
 tests/run-e2e.sh demo                      # full browser run: accounts, booking, emails, WhatsApp (stand-ins)
 node tests/secret-scan.mjs                 # no secrets / phone numbers
 ```
