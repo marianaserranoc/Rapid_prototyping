@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3540C8">
+<title>Daba · pilote (équipe)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .status.bad{background:var(--clay-soft);color:var(--clay)}
+  .status.wait{background:var(--saffron-soft);color:#7A5300}
+  .kpi small{display:block;margin-top:8px}
+  td.n,th.n{text-align:right}
+  .kpi.hero.miss b{color:var(--clay)}
+</style>
+</head>
+<body class="owner">
+<!-- R20: Daba team pilot dashboard. Data comes from pilot_metrics(), which answers only for emails in team_member. -->
+<main>
+  <header class="top">
+    <a class="brand" href="team.html">daba<small data-t="teamTitle"></small></a>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="lang" onclick="toggleLang()">EN</button>
+      <button class="btn" id="logoutBtn" hidden data-t="logout"></button>
+    </div>
+  </header>
+
+  <section id="signin" class="panel" hidden>
+    <h1 data-t="teamTitle"></h1>
+    <p class="hint" data-t="teamSignIn"></p>
+    <div id="authBox"></div>
+  </section>
+
+  <div id="notTeam" class="notice warn" hidden></div>
+
+  <section id="dash" hidden>
+    <div class="panel">
+      <h1 data-t="teamTitle"></h1>
+      <p class="hint" data-t="teamSub"></p>
+      <div class="pair field">
+        <div><label for="from" data-t="from"></label><input id="from" type="date"></div>
+        <div><label for="to" data-t="to"></label><input id="to" type="date"></div>
+      </div>
+      <button class="go" id="showBtn" data-t="show"></button>
+    </div>
+    <div id="out"></div>
+  </section>
+  <p class="foot" data-t="footer"></p>
+</main>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="strings.js"></script>
+<script src="owner-strings.js"></script>
+<script src="common.js"></script>
+<script src="auth.js"></script>
+<script>
+Object.assign(window.STRINGS.fr, {
+  teamTitle: 'Pilote · équipe', teamSub: 'Les chiffres de la phase 2, tous studios confondus, comparés aux objectifs de la feuille de route.',
+  teamSignIn: 'Réservé à l’équipe Daba. Connectez-vous avec un compte dont l’e-mail est dans la table team_member.',
+  not_team: 'Ce compte ({email}) n’est pas dans l’équipe. Ajoutez son e-mail à la table team_member dans Supabase.',
+  from: 'Du', to: 'Au', show: 'Afficher',
+  kExtra: 'Participants en plus par cours', kExtraT: 'objectif ≥ {n}', kShow: 'Taux de présence', kShowT: 'venus ÷ (venus + absents)',
+  kWeek1: 'Studios qui publient encore après la semaine 1', kBack: 'Personnes revenues', kBackT: 'objectif ≥ {n} %',
+  kFb: 'Reviendraient au plein tarif', kFbT: '{yes} oui · {no} non', kFee: 'Frais Daba (non facturés)',
+  pass: 'atteint', fail: 'pas encore', noData: 'pas de données',
+  cStudio: 'Studio', cClasses: 'Cours', cReleased: 'Places', cBooked: 'Réservées', cCame: 'Venus', cNoShow: 'Absents', cLate: 'Annul. tard.',
+  cExtra: 'En plus / cours', cShow: 'Présence', cBack: 'Revenus', cWeek1: 'Semaine 2+', cFb: 'Oui / Non', cFee: 'Frais Daba',
+  yes: 'oui', no: 'non', none: 'Aucun cours sur cette période.'
+});
+Object.assign(window.STRINGS.en, {
+  teamTitle: 'Pilot · team', teamSub: 'Phase 2 numbers across all studios, against the roadmap targets.',
+  teamSignIn: 'For the Daba team only. Sign in with an account whose email is in the team_member table.',
+  not_team: 'This account ({email}) isn’t on the team. Add its email to the team_member table in Supabase.',
+  from: 'From', to: 'To', show: 'Show',
+  kExtra: 'Extra attendees per class', kExtraT: 'target ≥ {n}', kShow: 'Show-up rate', kShowT: 'came ÷ (came + no-shows)',
+  kWeek1: 'Studios still releasing after week 1', kBack: 'Goers who came back', kBackT: 'target ≥ {n}%',
+  kFb: 'Would come back at full price', kFbT: '{yes} yes · {no} no', kFee: 'Daba fee (not charged)',
+  pass: 'met', fail: 'not yet', noData: 'no data',
+  cStudio: 'Studio', cClasses: 'Classes', cReleased: 'Seats', cBooked: 'Booked', cCame: 'Came', cNoShow: 'No-shows', cLate: 'Late canc.',
+  cExtra: 'Extra / class', cShow: 'Show-up', cBack: 'Came back', cWeek1: 'Week 2+', cFb: 'Yes / No', cFee: 'Daba fee',
+  yes: 'yes', no: 'no', none: 'No classes in this period.'
+});
+
+let authUi = null, last = null;
+const badge = ok => ok === null ? `<span class="status wait">${t('noData')}</span>` : `<span class="status${ok ? '' : ' bad'}">${t(ok ? 'pass' : 'fail')}</span>`;
+const pctTxt = v => v === null || v === undefined ? '–' : `${v}%`;
+
+async function start() {
+  applyLang();
+  const user = await currentUser();
+  $('notTeam').hidden = true;
+  if (!user) { $('signin').hidden = false; $('dash').hidden = true; $('logoutBtn').hidden = true;
+               if (!authUi) authUi = mountAuth($('authBox'), { back: 'team.html', onSignedIn: start }); return; }
+  $('signin').hidden = true; $('logoutBtn').hidden = false;
+  const r = await load();
+  if (r?.code === 'not_team') { $('dash').hidden = true; $('notTeam').textContent = t('not_team', { email: user.email }); $('notTeam').hidden = false; return; }
+  $('dash').hidden = false;
+}
+async function load() {
+  const r = await rpc('pilot_metrics', { p_from: $('from').value, p_to: $('to').value });
+  if (!r || !r.ok) return r;
+  last = r; render(); return r;
+}
+function render() {
+  const r = last; if (!r) return;
+  const T = r.totals, G = r.targets, hasClasses = T.classes > 0;
+  const fbN = T.feedback_yes + T.feedback_no;
+  $('out').innerHTML = `
+    <div class="kpis" style="margin-top:16px">
+      <div class="kpi hero${hasClasses && T.extra_per_class < G.extra_per_class ? ' miss' : ''}"><b>${hasClasses ? T.extra_per_class : '–'}</b><span>${t('kExtra')}</span>
+        <small>${t('kExtraT', { n: G.extra_per_class })} ${badge(hasClasses ? T.extra_per_class >= G.extra_per_class : null)}</small></div>
+      <div class="kpi"><b>${pctTxt(T.show_up_pct)}</b><span>${t('kShow')}</span><small class="hint">${t('kShowT')}</small></div>
+      <div class="kpi"><b>${T.studios_releasing_after_week1}/${T.studios}</b><span>${t('kWeek1')}</span>
+        <small>${badge(T.studios ? T.studios_releasing_after_week1 === T.studios : null)}</small></div>
+      <div class="kpi"><b>${pctTxt(T.came_back_pct)}</b><span>${t('kBack')} (${T.came_back}/${T.goers})</span>
+        <small>${t('kBackT', { n: G.came_back_pct })} ${badge(T.came_back_pct === null ? null : T.came_back_pct >= G.came_back_pct)}</small></div>
+      <div class="kpi"><b>${fbN ? Math.round(100 * T.feedback_yes / fbN) + '%' : '–'}</b><span>${t('kFb')}</span>
+        <small class="hint">${t('kFbT', { yes: T.feedback_yes, no: T.feedback_no })}</small></div>
+      <div class="kpi"><b>${fmtPrice(T.daba_fee_mad)}</b><span>${t('kFee')}</span></div>
+    </div>
+    ${r.studios.length ? `<div class="table-wrap"><table>
+      <tr><th>${t('cStudio')}</th><th class="n">${t('cClasses')}</th><th class="n">${t('cReleased')}</th><th class="n">${t('cBooked')}</th>
+        <th class="n">${t('cCame')}</th><th class="n">${t('cNoShow')}</th><th class="n">${t('cLate')}</th><th class="n">${t('cExtra')}</th>
+        <th class="n">${t('cShow')}</th><th class="n">${t('cBack')}</th><th class="n">${t('cWeek1')}</th><th class="n">${t('cFb')}</th><th class="n">${t('cFee')}</th></tr>
+      ${r.studios.map(s => `<tr><td><b>${esc(s.name)}</b></td><td class="n">${s.classes}</td><td class="n">${s.released}</td><td class="n">${s.booked}</td>
+        <td class="n">${s.came}</td><td class="n">${s.no_show}</td><td class="n">${s.late_cancel}</td><td class="n"><b>${s.extra_per_class}</b></td>
+        <td class="n">${pctTxt(s.show_up_pct)}</td><td class="n">${s.came_back}/${s.goers}</td><td class="n">${t(s.releasing_after_week1 ? 'yes' : 'no')}</td>
+        <td class="n">${s.feedback_yes} / ${s.feedback_no}</td><td class="n">${fmtPrice(s.daba_fee_mad)}</td></tr>`).join('')}
+    </table></div>` : `<p class="hint" style="margin-top:16px">${t('none')}</p>`}`;
+}
+$('showBtn').onclick = load;
+$('logoutBtn').onclick = async () => { await db.auth.signOut(); location.href = 'team.html'; };
+window.onLang = () => { authUi?.relabel(); render(); };
+const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+$('from').value = day(-14); $('to').value = day(14);
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3540C8">
+<title>Daba · class</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Class page + booking (R3–R6), demo payment (R10), ticket (R4). class.html?c=<class> or ?t=<booking token> -->
+<main>
+  <header class="top">
+    <a class="back" href="index.html" id="backLink">‹ <span data-t="back"></span></a>
+    <button class="lang" onclick="toggleLang()">EN</button>
+  </header>
+
+  <p id="status" class="hint" data-t="loading"></p>
+
+  <section id="classCard" hidden>
+    <div id="heroTile"></div>
+    <p class="when-day" id="cDay"></p>
+    <p class="when-time" id="cTime"></p>
+    <h1 id="cType"></h1>
+    <p class="sub" id="cStudio"></p>
+    <dl class="facts">
+      <dt data-t="price"></dt><dd><span class="price" id="cPrice"></span></dd>
+      <dt data-t="instructor"></dt><dd id="cInstr"></dd>
+      <dt data-t="duration"></dt><dd id="cDur"></dd>
+      <dt data-t="seats"></dt><dd><div class="seats" id="cDots"></div><div class="hint" id="cSeats"></div></dd>
+      <dt data-t="cancel"></dt><dd id="cRule"></dd>
+      <dt data-t="where"></dt><dd><span id="cAddr"></span> · <a id="cDir" target="_blank" rel="noopener" data-t="directions"></a>
+        <div id="miniMap" class="mini-map"></div></dd>
+    </dl>
+    <p class="hint" data-t="noPack"></p>
+    <div class="sticky-cta"><button class="go" id="bookBtn" data-t="bookCta"></button></div>
+  </section>
+
+  <!-- Step 1: details -->
+  <section id="waitBox" class="panel" hidden>                <!-- R24 -->
+    <h2 data-t="waitTitle"></h2>
+    <p class="hint" data-t="waitHelp"></p>
+    <form id="waitForm">
+      <div class="field"><label for="wName" data-t="nameLabel"></label><input id="wName" autocomplete="given-name" required maxlength="40"></div>
+      <div class="field"><label for="wPhone" data-t="phoneLabel"></label><input id="wPhone" type="tel" inputmode="tel" autocomplete="tel" required></div>
+      <div class="field"><label for="wEmail" data-t="emailNeeded"></label><input id="wEmail" type="email" inputmode="email" autocomplete="email" required placeholder="nom@exemple.com"></div>
+      <button class="go" type="submit" data-t="waitJoin"></button>
+    </form>
+  </section>
+
+  <section id="stepDetails" class="panel" hidden>
+    <div class="steps"><i class="on"></i><i></i></div>
+    <h2 data-t="stepDetails"></h2>
+    <p class="hint" id="acctLine" style="margin:-8px 0 14px"></p>
+    <form id="detailsForm">
+      <div class="field"><label for="fname" data-t="nameLabel"></label><input id="fname" autocomplete="given-name" data-ph="namePh" required maxlength="40"></div>
+      <div class="field"><label for="phone" data-t="phoneLabel"></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" data-ph="phonePh" required>
+        <p class="hint" data-t="phoneWhy"></p></div>
+      <div class="field" id="emailField"><label for="email" data-t="emailForTicket"></label><input id="email" type="email" inputmode="email" autocomplete="email" placeholder="nom@exemple.com">
+        <p class="hint" data-t="emailOptional"></p></div>
+      <button class="go" type="submit" data-t="continue"></button>
+    </form>
+  </section>
+
+  <!-- Step 2: payment -->
+  <section id="stepPay" class="panel" hidden>
+    <div class="steps"><i class="on"></i><i class="on"></i></div>
+    <h2 data-t="stepPay"></h2>
+    <label class="pay-opt"><input type="radio" name="pay" value="studio" checked><span><b data-t="payStudio"></b><small data-t="payStudioSub"></small></span></label>
+    <label class="pay-opt"><input type="radio" name="pay" value="card_demo"><span><b data-t="payCard"></b><small data-t="payCardSub"></small></span></label>
+    <div id="cardBox" hidden>
+      <p class="demo" data-t="demoBanner"></p>
+      <!-- Demo only: these inputs have no name and are never sent anywhere (GT-G03) -->
+      <div class="field"><label for="ccNum" data-t="cardNumber"></label><input id="ccNum" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="23"></div>
+      <div class="pair field">
+        <div><label for="ccExp" data-t="cardExp"></label><input id="ccExp" inputmode="numeric" autocomplete="off" placeholder="12/28" maxlength="5"></div>
+        <div><label for="ccCvc" data-t="cardCvc"></label><input id="ccCvc" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4"></div>
+      </div>
+      <p class="hint" data-t="cardHint"></p>
+    </div>
+    <button class="go" id="confirmBtn"></button>
+  </section>
+
+  <div id="msg" class="notice warn" role="status" hidden></div>
+
+  <!-- Ticket -->
+  <section id="done" hidden>
+    <div class="ticket">
+      <div class="ticket-top">
+        <p class="ok-line" id="dOk" data-t="ticketOk"></p>
+        <h1 id="dTitle"></h1>
+        <p class="t-time" id="dTime"></p>
+        <p class="t-day" id="dWhen"></p>
+      </div>
+      <div class="perf"></div>
+      <dl class="ticket-bottom">
+        <dt data-t="studio"></dt><dd id="dStudio"></dd>
+        <dt data-t="address"></dt><dd id="dAddr"></dd>
+        <dt data-t="price"></dt><dd><span id="dPrice"></span> <span style="opacity:.75;font-weight:400" id="dPay"></span></dd>
+        <dt data-t="cancel"></dt><dd id="dRule"></dd>
+      </dl>
+    </div>
+    <p class="hint" data-t="ticketShow"></p>
+    <div id="fbBox" class="panel" hidden style="margin-top:14px">           <!-- R21 -->
+      <p style="font-weight:700;margin:0 0 10px" id="fbQ"></p>
+      <div style="display:flex;gap:8px"><button class="btn" id="fbYes" data-t="fbYes"></button><button class="btn" id="fbNo" data-t="fbNo"></button></div>
+      <div id="fbMore" hidden style="margin-top:12px">
+        <label for="fbNote" data-t="fbWhy"></label><textarea id="fbNote" maxlength="300" rows="3" style="width:100%"></textarea>
+        <button class="btn" id="fbSend" style="margin-top:8px" data-t="fbSave"></button></div>
+      <p class="notice ok" id="fbDone" hidden data-t="fbThanks"></p>
+    </div>
+    <p class="notice ok" id="sentTo" hidden></p>
+    <a id="waBtn" class="go mint" target="_blank" rel="noopener" data-t="saveWa"></a>
+    <a id="dDir" class="go ghost" target="_blank" rel="noopener" style="margin-top:8px" data-t="directions"></a>
+    <button id="cancelBtn" class="btn" style="margin-top:14px" data-t="cancelMine"></button>
+  </section>
+
+  <p class="foot" data-t="footer"></p>
+</main>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="strings.js"></script>
+<script src="common.js"></script>
+<script>
+let user = null;
+const params = new URLSearchParams(location.search);
+const classId = params.get('c'), ticketToken = params.get('t') || params.get('cancel');
+let cls = null, booking = null, token = ticketToken, miniMap = null;
+
+const show = (id, on = true) => { $(id).hidden = !on; };
+function say(code, kind = 'warn') { const m = $('msg'); m.className = 'notice ' + kind; m.dataset.code = code; m.dataset.kind = kind; m.textContent = t(code); m.hidden = false; }
+const dirLink = c => `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+const payChoice = () => document.querySelector('input[name=pay]:checked').value;
+
+function renderClass() {
+  if (!cls) return;
+  const p = fmtParts(cls.starts_at);
+  $('heroTile').innerHTML = catTile(cls.category, 'hero-tile');
+  $('cDay').textContent = p.day; $('cTime').textContent = p.time;
+  $('cType').textContent = cls.class_type; $('cStudio').textContent = cls.studio;
+  $('cPrice').textContent = fmtPrice(cls.price_mad);            // owner's price, exactly (R1)
+  $('cInstr').textContent = cls.instructor; $('cDur').textContent = t('min', { n: cls.duration_min });
+  $('cDots').innerHTML = seatDots(cls.seats_left, cls.seats_released);
+  $('cSeats').textContent = t('seatsOf', { left: cls.seats_left, total: cls.seats_released });
+  $('cRule').textContent = cls.cancellation_rule; $('cAddr').textContent = cls.address;
+  if (cls.lat) { $('cDir').href = dirLink(cls); } else { $('cDir').hidden = true; $('miniMap').hidden = true; }
+  $('confirmBtn').textContent = payChoice() === 'card_demo' ? t('payNow', { price: fmtPrice(cls.price_mad) }) : t('confirm');
+}
+function drawMiniMap() {
+  if (!cls?.lat || miniMap) return;
+  miniMap = L.map('miniMap', { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, attributionControl: true })
+    .setView([cls.lat, cls.lng], 15);
+  baseTiles().addTo(miniMap);
+  L.marker([cls.lat, cls.lng], { icon: L.divIcon({ className: '', iconSize: null, html: `<div class="pin">${fmtParts(cls.starts_at).time}</div>` }) }).addTo(miniMap);
+}
+function renderTicket() {
+  if (!booking) return;
+  const c = booking, p = fmtParts(c.starts_at), cancelled = c.status === 'cancelled';
+  $('dOk').textContent = cancelled ? t('st_cancelled') : t(c.status && c.status !== 'booked' ? 'st_' + c.status : 'ticketOk');
+  $('dTitle').textContent = t('confirmedTitle', { name: c.first_name });
+  $('dTime').textContent = p.time; $('dWhen').textContent = `${p.day} · ${c.class_type} · ${c.instructor}`;
+  $('dStudio').textContent = c.studio; $('dAddr').textContent = c.address;
+  $('dPrice').textContent = fmtPrice(c.price_mad); $('dPay').textContent = t(c.payment === 'card_demo' ? 'paidDemo' : 'payAt');
+  $('dRule').textContent = c.cancellation_rule;
+  if (c.lat) $('dDir').href = dirLink(c); else $('dDir').hidden = true;
+  const link = new URL(`class.html?t=${token}`, location.href).href;
+  $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(t('waText', { type: c.class_type, instructor: c.instructor,
+    when: fmtWhen(c.starts_at), studio: c.studio, address: c.address, price: fmtPrice(c.price_mad), rule: c.cancellation_rule, link }));
+  $('cancelBtn').hidden = cancelled || c.status !== 'booked';
+  $('fbBox').hidden = c.status !== 'attended';
+  if (c.status === 'attended') {
+    $('fbQ').textContent = t('fbQ', { price: fmtPrice(c.price_mad) });
+    $('fbYes').classList.toggle('on', c.feedback === 'yes'); $('fbNo').classList.toggle('on', c.feedback === 'no');
+    if (c.feedback) { $('fbMore').hidden = false; if (!$('fbNote').value) $('fbNote').value = c.feedback_note || ''; }
+  }
+  document.querySelector('.ticket').style.opacity = cancelled ? .55 : 1;
+}
+window.onLang = () => { renderClass(); renderTicket(); applyLang();
+  if (!$('msg').hidden && $('msg').dataset.code) say($('msg').dataset.code, $('msg').dataset.kind); };
+
+async function load() {
+  applyLang(); tabBar('explore');
+  if (ticketToken) {                         // open a saved ticket
+    booking = await rpc('my_booking', { p_token: ticketToken });
+    $('status').hidden = true;
+    if (!booking || booking.ok === false) { say('cancelFail'); return; }
+    rememberBooking(ticketToken); renderTicket(); show('done'); $('backLink').href = 'bookings.html';
+    const fb = params.get('fb');                // R21: answer straight from the email button
+    if (booking.status === 'attended' && (fb === 'yes' || fb === 'no')) await giveFeedback(fb);
+    return;
+  }
+  if (!classId) { $('status').textContent = t('notFound'); return; }
+  cls = await rpc('get_class', { p_class: classId });
+  if (!cls || cls.ok === false) { $('status').textContent = t('notFound'); return; }
+  $('status').hidden = true; renderClass(); show('classCard'); drawMiniMap();
+  if (cls.status !== 'open') { say(cls.status); show('bookBtn', false); }
+  if (cls.status === 'full') show('waitBox');
+}
+
+// ---------- R21: one-question feedback ----------
+async function giveFeedback(answer, note = null) {
+  const r = await rpc('give_feedback', { p_token: token, p_answer: answer, p_note: note });
+  if (!r.ok) return say(r.code);
+  booking.feedback = answer; if (note) booking.feedback_note = note;
+  renderTicket(); $('fbMore').hidden = false; $('fbDone').hidden = false;
+}
+$('fbYes').onclick = () => giveFeedback('yes');
+$('fbNo').onclick = () => giveFeedback('no');
+$('fbSend').onclick = () => booking?.feedback && giveFeedback(booking.feedback, $('fbNote').value.trim() || null);
+
+// ---------- R24: waitlist ----------
+$('waitForm').onsubmit = async e => {
+  e.preventDefault();
+  const r = await rpc('join_waitlist', { p_class: classId, p_first_name: $('wName').value, p_phone: $('wPhone').value, p_email: $('wEmail').value });
+  if (!r.ok) return say(r.code);
+  $('msg').className = 'notice ok'; $('msg').dataset.code = ''; $('msg').textContent = t('waitlisted', { n: r.position }); $('msg').hidden = false;
+  show('waitBox', false);
+};
+
+$('bookBtn').onclick = async () => {
+  show('bookBtn', false); show('stepDetails'); $('stepDetails').scrollIntoView({ behavior: 'smooth' });
+  user = await currentUser();
+  if (user) {                                   // signed in: details come from the account (R16)
+    const me = await rpc('my_profile', {});
+    if (me.first_name && !$('fname').value) $('fname').value = me.first_name;
+    if (me.phone && !$('phone').value) $('phone').value = '+' + me.phone;
+    $('acctLine').textContent = t('signedInAs', { email: user.email }); $('emailField').hidden = true;
+  } else {
+    $('acctLine').innerHTML = `<a href="profile.html?next=${encodeURIComponent('class.html?c=' + classId)}">${esc(t('haveAccount'))}</a> · ${esc(t('orGuest'))}`;
+  }
+  $('fname').focus();
+};
+$('detailsForm').onsubmit = e => {
+  e.preventDefault(); $('msg').hidden = true;
+  if (!$('fname').value.trim()) return say('missing_name');
+  if ($('phone').value.replace(/\D/g, '').length < 9) return say('invalid_phone');
+  if (!user && $('email').value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('email').value.trim())) return say('invalid_email');
+  show('stepDetails', false); show('stepPay'); $('stepPay').scrollIntoView({ behavior: 'smooth' });
+};
+document.querySelectorAll('input[name=pay]').forEach(r => r.onchange = () => { $('cardBox').hidden = payChoice() !== 'card_demo'; renderClass(); });
+
+// Demo card check, entirely on this phone: Luhn + future expiry + 3–4 digit CVC. Nothing is sent.
+function cardLooksValid() {
+  const n = $('ccNum').value.replace(/\D/g, ''), [mm, yy] = $('ccExp').value.split('/').map(x => parseInt(x, 10));
+  let sum = 0; [...n].reverse().forEach((d, i) => { let x = +d; if (i % 2) { x *= 2; if (x > 9) x -= 9; } sum += x; });
+  const exp = new Date(2000 + (yy || 0), mm || 0, 1);
+  return n.length >= 13 && sum % 10 === 0 && mm >= 1 && mm <= 12 && exp > new Date() && /^\d{3,4}$/.test($('ccCvc').value);
+}
+$('ccNum').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 19).replace(/(.{4})/g, '$1 ').trim(); };
+$('ccExp').oninput = e => { const v = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v; };
+
+$('confirmBtn').onclick = async () => {
+  $('msg').hidden = true;
+  const pay = payChoice();
+  if (pay === 'card_demo' && !cardLooksValid()) return say('cardInvalid');
+  $('confirmBtn').disabled = true;
+  const r = await rpc('book_seat', { p_class: classId, p_first_name: $('fname').value, p_phone: $('phone').value, p_payment: pay,
+                                     p_email: user ? null : ($('email').value.trim() || null) });
+  $('confirmBtn').disabled = false;
+  if (!r.ok) {
+    say(r.code);
+    if (['invalid_phone', 'missing_name', 'already_booked', 'invalid_email'].includes(r.code)) { show('stepPay', false); show('stepDetails'); }
+    if (r.code === 'full') { show('stepPay', false); cls.seats_left = 0; renderClass(); show('waitBox');
+      $('wName').value = $('fname').value; $('wPhone').value = $('phone').value; $('wEmail').value = $('email').value; }
+    return;
+  }
+  ['ccNum', 'ccExp', 'ccCvc'].forEach(id => $(id).value = '');   // forget demo card data at once
+  token = r.cancel_token; rememberBooking(token);
+  booking = { ...r.confirmation, status: 'booked' };
+  if (r.confirmation.email) { $('sentTo').textContent = t('confirmationSent', { email: r.confirmation.email }); $('sentTo').hidden = false; }
+  history.replaceState(null, '', `class.html?t=${token}`);
+  show('stepPay', false); show('classCard', false); renderTicket(); show('done'); window.scrollTo(0, 0);
+};
+
+$('cancelBtn').onclick = async () => {
+  const b = $('cancelBtn');
+  if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.classList.add('armed'); b.textContent = t('cancelSure'); return; }
+  const r = await rpc('cancel_booking', { p_token: token });
+  say(r.ok ? 'cancelled' : r.code === 'past' ? 'past' : 'cancelFail', r.ok ? 'ok' : 'warn');
+  if (r.ok) { booking.status = 'cancelled'; renderTicket(); }
+};
+load();
+</script>
+</body>
+</html>
