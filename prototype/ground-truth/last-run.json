@@ -1,8 +1,8 @@
 {
-  "when": "2026-11-29 16:54 UTC",
-  "commit": "5c632c4",
-  "passed": 56,
-  "total": 56,
+  "when": "2026-11-29 19:36 UTC",
+  "commit": "947d9e0",
+  "passed": 68,
+  "total": 68,
   "results": [
     {
       "id": "GT-A01",
@@ -393,6 +393,90 @@
       "id": "GT-H06",
       "req": "R15, Security",
       "what": "The public and signed-in users cannot read message data or write the message log",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P01",
+      "req": "R23",
+      "what": "Repeat a release every week for 4 weeks: 4 classes, 7 days apart",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P02",
+      "req": "R23",
+      "what": "Repeat outside 1–12 weeks is refused",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P03",
+      "req": "R22",
+      "what": "Someone who came before and comes again counts as 'came back' in the report",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P04",
+      "req": "R21",
+      "what": "Feedback from someone who came is saved; the last answer wins, the note is kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P05",
+      "req": "R21",
+      "what": "Feedback is refused for a booking that didn't attend, or with an unknown answer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P06",
+      "req": "R24",
+      "what": "Waitlist: only full classes; once per phone; not for someone already booked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P07",
+      "req": "R24",
+      "what": "When a seat frees up, the first waiting person is picked once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P08",
+      "req": "R19, R21, R24",
+      "what": "Server-only functions can't be called from the web",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P09",
+      "req": "R19",
+      "what": "'Mark who came' picks classes that ended about 1 h+ ago with unmarked bookings, within 3 days, once",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P10",
+      "req": "R20",
+      "what": "The pilot dashboard is refused to accounts that aren't on the Daba team",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P11",
+      "req": "R20",
+      "what": "Pilot dashboard numbers for the reference week",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "id": "GT-P12",
+      "req": "R21",
+      "what": "The thank-you email is claimed once per booking, only for people who came",
       "pass": true,
       "detail": ""
     }
