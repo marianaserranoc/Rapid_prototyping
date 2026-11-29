@@ -34,6 +34,10 @@ create table if not exists studio (
 );
 alter table studio add column if not exists owner_id uuid references auth.users(id) on delete set null;
 alter table studio add column if not exists notify_email boolean not null default true;
+-- R17 (29 Nov, PROPOSED): Daba's fee, % of the class price, on every booking that came, didn't show, or cancelled late. Set by Daba, not by owners. Not charged in the pilot.
+alter table studio add column if not exists daba_fee_pct numeric(4,1) not null default 15 check (daba_fee_pct between 0 and 50);
+-- R17: free cancellation until this many hours before class; later counts as a late cancellation (charged).
+alter table studio add column if not exists cancel_cutoff_hours int not null default 3 check (cancel_cutoff_hours between 0 and 48);
 alter table studio alter column owner_pin_hash drop not null;            -- v3: PINs replaced by accounts
 create index if not exists studio_owner on studio(owner_id);
 
@@ -64,6 +68,8 @@ create table if not exists booking (
 );
 alter table booking add column if not exists user_id uuid references auth.users(id) on delete set null;  -- v3: goer account (optional)
 alter table booking add column if not exists email text check (email is null or email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$');
+alter table booking add column if not exists cancelled_at timestamptz;                                  -- R17: when it was cancelled
+alter table booking add column if not exists cancelled_late boolean not null default false;             -- R17: after the studio's cutoff (fixed at cancel time)
 create unique index if not exists one_active_booking_per_phone on booking (class_id, phone) where status <> 'cancelled';
 create index if not exists booking_user on booking(user_id);
 
@@ -103,7 +109,7 @@ do $$ declare f record; begin
              'list_open_classes','check_offer','book_seat','my_booking','my_bookings','cancel_booking','owner_signup','create_studio',
              'my_studios','my_profile','save_profile','owner_studio','owner_update_studio','owner_release','owner_import_classes',
              'owner_withdraw','owner_set_listed','owner_member','owner_classes','owner_bookings','owner_mark','owner_summary',
-             'notification_payload','log_notification')
+             'notification_payload','log_notification','is_first_visit')
   loop execute 'drop function if exists ' || f.sig || ' cascade'; end loop;
 end $$;
 
@@ -139,6 +145,18 @@ language sql stable set search_path = public as $$
     'seats_left', greatest(c.seats_released - seats_taken(c.id), 0), 'seats_released', c.seats_released,
     'studio_id', s.id, 'studio', s.name, 'address', s.address, 'city', s.city, 'lat', s.lat, 'lng', s.lng,
     'cancellation_rule', s.cancellation_rule)
+$$;
+
+-- R17: a booking is a first visit when nobody with the same phone was marked attended at this studio
+-- in an earlier class (or earlier in the same class). No-shows and cancellations are not visits.
+create function is_first_visit(p_booking uuid) returns boolean
+language sql stable set search_path = public as $$
+  select not exists (
+    select 1 from booking b join released_class c on c.id = b.class_id
+    join booking b2 on b2.phone = b.phone and b2.id <> b.id and b2.status = 'attended'
+    join released_class c2 on c2.id = b2.class_id and c2.studio_id = c.studio_id
+    where b.id = p_booking
+      and (c2.starts_at < c.starts_at or (c2.starts_at = c.starts_at and b2.booked_at < b.booked_at)))
 $$;
 
 -- ---------- Public functions (anyone, signed in or not) ----------
@@ -207,11 +225,17 @@ $$;
 
 create function cancel_booking(p_token uuid) returns json
 language plpgsql volatile security definer set search_path = public as $$
-declare n int;
+declare b booking; c released_class; s studio;
 begin
-  update booking set status = 'cancelled' where cancel_token = p_token and status = 'booked';
-  get diagnostics n = row_count;
-  return json_build_object('ok', n = 1, 'code', case when n = 1 then 'cancelled' else 'not_found' end);
+  select * into b from booking where cancel_token = p_token and status = 'booked' for update;
+  if not found then return json_build_object('ok', false, 'code', 'not_found'); end if;
+  select * into c from released_class where id = b.class_id;
+  if c.starts_at <= now() then return json_build_object('ok', false, 'code', 'past'); end if;   -- R17: no cancelling after start
+  select * into s from studio where id = c.studio_id;
+  update booking set status = 'cancelled', cancelled_at = now(),
+    cancelled_late = now() > c.starts_at - make_interval(hours => s.cancel_cutoff_hours)
+  where id = b.id returning * into b;
+  return json_build_object('ok', true, 'code', 'cancelled', 'late', b.cancelled_late);
 end $$;
 
 -- ---------- Signed-in goer ----------
@@ -417,6 +441,7 @@ begin
   return json_build_object('ok', true, 'bookings', coalesce((
     select json_agg(json_build_object('id', b.id, 'first_name', b.first_name, 'phone_end', right(b.phone, 3),
       'payment', b.payment, 'status', b.status, 'has_account', b.user_id is not null,
+      'first_visit', is_first_visit(b.id),
       'confirmed_by', (select string_agg(distinct channel, ',') from notification_log n
                        where n.booking_id = b.id and n.audience = 'goer' and n.status = 'sent'))
       order by b.booked_at)
@@ -438,6 +463,8 @@ end $$;
 create function owner_summary(p_studio uuid, p_day date) returns json
 language plpgsql stable security definer set search_path = public as $$
 declare wk date := date_trunc('week', p_day)::date;
+        pct numeric := (select daba_fee_pct from studio where id = p_studio);
+        cut int := (select cancel_cutoff_hours from studio where id = p_studio);
 begin
   if not owner_ok(p_studio) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   return (
@@ -446,18 +473,28 @@ begin
          per as (select c.id, c.starts_at, c.class_type, c.price_mad, c.seats_released as released,
                    count(b.*) filter (where b.status <> 'cancelled') as booked,
                    count(b.*) filter (where b.status = 'attended') as attended,
-                   count(b.*) filter (where b.status = 'no_show') as no_show
+                   count(b.*) filter (where b.status = 'no_show') as no_show,
+                   count(b.*) filter (where b.status = 'cancelled' and b.cancelled_late) as late_cancel,
+                   count(b.*) filter (where b.status = 'attended' and is_first_visit(b.id)) as first_visits
                  from cls c left join booking b on b.class_id = c.id
-                 group by c.id, c.starts_at, c.class_type, c.price_mad, c.seats_released)
-    select json_build_object('ok', true, 'week_start', wk,
+                 group by c.id, c.starts_at, c.class_type, c.price_mad, c.seats_released),
+         fee as (select *, attended * price_mad as revenue_mad,
+                   attended + no_show + late_cancel as charged,
+                   round((attended + no_show + late_cancel) * price_mad * pct / 100, 2) as daba_fee_mad from per)
+    select json_build_object('ok', true, 'week_start', wk, 'cancel_cutoff_hours', cut,
       'totals', json_build_object(
         'released', coalesce(sum(released),0), 'booked', coalesce(sum(booked),0),
         'attended', coalesce(sum(attended),0), 'no_show', coalesce(sum(no_show),0),
-        'revenue_mad', coalesce(sum(attended * price_mad),0)),
+        'late_cancel', coalesce(sum(late_cancel),0), 'charged', coalesce(sum(charged),0),
+        'revenue_mad', coalesce(sum(revenue_mad),0),
+        'first_visits', coalesce(sum(first_visits),0), 'fee_pct', pct,
+        'daba_fee_mad', coalesce(sum(daba_fee_mad),0),
+        'you_keep_mad', coalesce(sum(revenue_mad - daba_fee_mad),0)),
       'classes', coalesce(json_agg(json_build_object('id', id, 'starts_at', starts_at, 'class_type', class_type,
         'released', released, 'booked', booked, 'attended', attended, 'no_show', no_show,
-        'revenue_mad', attended * price_mad) order by starts_at), '[]'::json))
-    from per);
+        'late_cancel', late_cancel, 'charged', charged, 'revenue_mad', revenue_mad, 'first_visits', first_visits, 'daba_fee_mad', daba_fee_mad,
+        'you_keep_mad', revenue_mad - daba_fee_mad) order by starts_at), '[]'::json))
+    from fee);
 end $$;
 
 -- ---------- Server-only (Edge Function `notify`, service role) ----------
