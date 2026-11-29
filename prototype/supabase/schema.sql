@@ -56,6 +56,9 @@ create table if not exists released_class (
   listed         boolean not null default true
 );
 
+alter table released_class add column if not exists created_at timestamptz not null default now();   -- R20: still releasing after week one
+alter table released_class add column if not exists nudged_at timestamptz;                               -- R19: "mark who came" email sent
+
 create table if not exists booking (
   id           uuid primary key default gen_random_uuid(),
   class_id     uuid not null references released_class(id) on delete cascade,
@@ -70,6 +73,10 @@ alter table booking add column if not exists user_id uuid references auth.users(
 alter table booking add column if not exists email text check (email is null or email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$');
 alter table booking add column if not exists cancelled_at timestamptz;                                  -- R17: when it was cancelled
 alter table booking add column if not exists cancelled_late boolean not null default false;             -- R17: after the studio's cutoff (fixed at cancel time)
+alter table booking add column if not exists feedback text check (feedback in ('yes','no'));                -- R21: come back at full price?
+alter table booking add column if not exists feedback_note text check (length(feedback_note) <= 300);
+alter table booking add column if not exists feedback_at timestamptz;
+alter table booking add column if not exists thanked_at timestamptz;                                     -- R21: thank-you email sent
 create unique index if not exists one_active_booking_per_phone on booking (class_id, phone) where status <> 'cancelled';
 create index if not exists booking_user on booking(user_id);
 
@@ -91,6 +98,21 @@ create table if not exists notification_log (              -- v3: every message 
   created_at timestamptz not null default now()
 );
 
+create table if not exists waitlist (                       -- R24: people waiting for a full class
+  id          uuid primary key default gen_random_uuid(),
+  class_id    uuid not null references released_class(id) on delete cascade,
+  first_name  text not null check (length(first_name) between 1 and 40),
+  phone       text not null,
+  email       text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  created_at  timestamptz not null default now(),
+  notified_at timestamptz,
+  unique (class_id, phone)
+);
+
+create table if not exists team_member (                    -- R20: who can open the pilot dashboard (add rows in the SQL editor)
+  email text primary key
+);
+
 -- Legacy v1/v2 table: drop if it still exists (newcomers rule removed 28 Nov)
 drop table if exists member cascade;
 
@@ -100,6 +122,8 @@ alter table released_class   enable row level security;
 alter table booking          enable row level security;
 alter table profile          enable row level security;
 alter table notification_log enable row level security;
+alter table waitlist         enable row level security;
+alter table team_member      enable row level security;
 -- No policies on purpose: direct table access is denied to anon and authenticated users.
 
 -- ---------- Remove every previous version of the functions (signatures changed in v3) ----------
@@ -109,7 +133,8 @@ do $$ declare f record; begin
              'list_open_classes','check_offer','book_seat','my_booking','my_bookings','cancel_booking','owner_signup','create_studio',
              'my_studios','my_profile','save_profile','owner_studio','owner_update_studio','owner_release','owner_import_classes',
              'owner_withdraw','owner_set_listed','owner_member','owner_classes','owner_bookings','owner_mark','owner_summary',
-             'notification_payload','log_notification','is_first_visit')
+             'notification_payload','log_notification','is_first_visit','give_feedback','join_waitlist','claim_waitlist',
+             'claim_attendance_nudges','class_nudge_payload','claim_thanks','pilot_metrics','is_team')
   loop execute 'drop function if exists ' || f.sig || ' cascade'; end loop;
 end $$;
 
@@ -218,7 +243,7 @@ end $$;
 create function my_booking(p_token uuid) returns json
 language sql stable security definer set search_path = public as $$
   select (class_json(c, s)::jsonb || jsonb_build_object('status', b.status, 'payment', b.payment,
-          'first_name', b.first_name, 'token', b.cancel_token))::json
+          'first_name', b.first_name, 'token', b.cancel_token, 'feedback', b.feedback, 'feedback_note', b.feedback_note))::json
   from booking b join released_class c on c.id = b.class_id join studio s on s.id = c.studio_id
   where b.cancel_token = p_token
 $$;
@@ -320,9 +345,10 @@ begin
 end $$;
 
 create function owner_release(p_studio uuid, p_starts_at timestamptz, p_class_type text, p_instructor text,
-  p_price_mad numeric, p_seats int, p_listed boolean default true, p_category text default 'other', p_duration_min int default 50) returns json
+  p_price_mad numeric, p_seats int, p_listed boolean default true, p_category text default 'other', p_duration_min int default 50,
+  p_weeks int default 1) returns json
 language plpgsql volatile security definer set search_path = public as $$
-declare cid uuid;
+declare cid uuid; ids uuid[] := '{}'; i int;
 begin
   if not owner_ok(p_studio) then return json_build_object('ok', false, 'code', 'not_owner'); end if;
   if p_price_mad is null or p_price_mad <= 0 or p_price_mad > 5000 then return json_build_object('ok', false, 'code', 'invalid_price'); end if;
@@ -333,10 +359,14 @@ begin
   if coalesce(p_duration_min, 50) not between 15 and 240 then return json_build_object('ok', false, 'code', 'bad_duration'); end if;
   if length(trim(coalesce(p_class_type,''))) < 2 or length(trim(coalesce(p_instructor,''))) < 1 then
     return json_build_object('ok', false, 'code', 'missing_name'); end if;
-  insert into released_class (studio_id, starts_at, class_type, instructor, price_mad, seats_released, listed, category, duration_min)
-  values (p_studio, p_starts_at, trim(p_class_type), trim(p_instructor), p_price_mad, p_seats, coalesce(p_listed, true),
-          coalesce(p_category, 'other'), coalesce(p_duration_min, 50)) returning id into cid;
-  return json_build_object('ok', true, 'code', 'released', 'class_id', cid);
+  if coalesce(p_weeks, 1) not between 1 and 12 then return json_build_object('ok', false, 'code', 'bad_weeks'); end if;
+  for i in 0 .. coalesce(p_weeks, 1) - 1 loop      -- R23: one class per week, each withdrawable on its own
+    insert into released_class (studio_id, starts_at, class_type, instructor, price_mad, seats_released, listed, category, duration_min)
+    values (p_studio, p_starts_at + make_interval(days => 7 * i), trim(p_class_type), trim(p_instructor), p_price_mad, p_seats,
+            coalesce(p_listed, true), coalesce(p_category, 'other'), coalesce(p_duration_min, 50)) returning id into cid;
+    ids := ids || cid;
+  end loop;
+  return json_build_object('ok', true, 'code', 'released', 'class_id', ids[1], 'class_ids', to_json(ids), 'weeks', coalesce(p_weeks, 1));
 end $$;
 
 -- R13: import a schedule (rows parsed from Excel/CSV in the page). All rows saved, or none.
@@ -475,7 +505,8 @@ begin
                    count(b.*) filter (where b.status = 'attended') as attended,
                    count(b.*) filter (where b.status = 'no_show') as no_show,
                    count(b.*) filter (where b.status = 'cancelled' and b.cancelled_late) as late_cancel,
-                   count(b.*) filter (where b.status = 'attended' and is_first_visit(b.id)) as first_visits
+                   count(b.*) filter (where b.status = 'attended' and is_first_visit(b.id)) as first_visits,
+                   count(b.*) filter (where b.status = 'attended' and not is_first_visit(b.id)) as came_back
                  from cls c left join booking b on b.class_id = c.id
                  group by c.id, c.starts_at, c.class_type, c.price_mad, c.seats_released),
          fee as (select *, attended * price_mad as revenue_mad,
@@ -487,12 +518,12 @@ begin
         'attended', coalesce(sum(attended),0), 'no_show', coalesce(sum(no_show),0),
         'late_cancel', coalesce(sum(late_cancel),0), 'charged', coalesce(sum(charged),0),
         'revenue_mad', coalesce(sum(revenue_mad),0),
-        'first_visits', coalesce(sum(first_visits),0), 'fee_pct', pct,
+        'first_visits', coalesce(sum(first_visits),0), 'came_back', coalesce(sum(came_back),0), 'fee_pct', pct,
         'daba_fee_mad', coalesce(sum(daba_fee_mad),0),
         'you_keep_mad', coalesce(sum(revenue_mad - daba_fee_mad),0)),
       'classes', coalesce(json_agg(json_build_object('id', id, 'starts_at', starts_at, 'class_type', class_type,
         'released', released, 'booked', booked, 'attended', attended, 'no_show', no_show,
-        'late_cancel', late_cancel, 'charged', charged, 'revenue_mad', revenue_mad, 'first_visits', first_visits, 'daba_fee_mad', daba_fee_mad,
+        'late_cancel', late_cancel, 'charged', charged, 'revenue_mad', revenue_mad, 'first_visits', first_visits, 'came_back', came_back, 'daba_fee_mad', daba_fee_mad,
         'you_keep_mad', revenue_mad - daba_fee_mad) order by starts_at), '[]'::json))
     from fee);
 end $$;
@@ -508,7 +539,12 @@ language sql stable security definer set search_path = public as $$
                                'duration_min', c.duration_min, 'price_mad', c.price_mad, 'seats_left', greatest(c.seats_released - seats_taken(c.id), 0)),
     'studio', json_build_object('id', s.id, 'name', s.name, 'address', s.address, 'lat', s.lat, 'lng', s.lng,
                                 'cancellation_rule', s.cancellation_rule, 'notify_email', s.notify_email,
-                                'owner_email', (select email from auth.users where id = s.owner_id)))
+                                'owner_email', (select email from auth.users where id = s.owner_id)),
+    'next_classes', coalesce((select json_agg(x) from (                     -- R22: up to 3 upcoming open classes at this studio
+        select json_build_object('id', n.id, 'class_type', n.class_type, 'starts_at', n.starts_at, 'price_mad', n.price_mad) x
+        from released_class n where n.studio_id = s.id and n.status = 'open' and n.listed and n.starts_at > now()
+          and n.id <> c.id and seats_taken(n.id) < n.seats_released
+        order by n.starts_at limit 3) q), '[]'::json))
   from booking b join released_class c on c.id = b.class_id join studio s on s.id = c.studio_id
   where b.id = p_booking
 $$;
@@ -519,6 +555,143 @@ language sql volatile security definer set search_path = public as $$
   values (p_booking, p_event, p_audience, p_channel, p_status, left(p_detail, 300))
 $$;
 
+-- ---------- R19–R24: pilot features ----------
+-- R21: one-question feedback ("come back at full price?") from the goer's ticket link. Only people who came.
+create function give_feedback(p_token uuid, p_answer text, p_note text default null) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare b booking;
+begin
+  if p_answer is null or p_answer not in ('yes','no') then return json_build_object('ok', false, 'code', 'bad_answer'); end if;
+  select * into b from booking where cancel_token = p_token for update;
+  if not found then return json_build_object('ok', false, 'code', 'not_found'); end if;
+  if b.status <> 'attended' then return json_build_object('ok', false, 'code', 'not_attended'); end if;
+  update booking set feedback = p_answer, feedback_at = now(),
+    feedback_note = coalesce(nullif(left(trim(coalesce(p_note, '')), 300), ''), feedback_note)
+  where id = b.id;
+  return json_build_object('ok', true, 'feedback', p_answer);
+end $$;
+
+-- R24: join the waitlist of a full class (email needed: messages are email only).
+create function join_waitlist(p_class uuid, p_first_name text, p_phone text, p_email text) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare ph text := normalize_phone(p_phone); c released_class; em text := lower(trim(coalesce(p_email, ''))); pos int;
+begin
+  if coalesce(trim(p_first_name), '') = '' or length(trim(p_first_name)) > 40 then return json_build_object('ok', false, 'code', 'missing_name'); end if;
+  if ph is null then return json_build_object('ok', false, 'code', 'invalid_phone'); end if;
+  if em !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return json_build_object('ok', false, 'code', 'bad_email'); end if;
+  select * into c from released_class where id = p_class;
+  if not found or c.status <> 'open' then return json_build_object('ok', false, 'code', 'not_found'); end if;
+  if c.starts_at <= now() then return json_build_object('ok', false, 'code', 'past'); end if;
+  if exists (select 1 from booking where class_id = c.id and phone = ph and status <> 'cancelled') then
+    return json_build_object('ok', false, 'code', 'already_booked'); end if;
+  if seats_taken(c.id) < c.seats_released then return json_build_object('ok', false, 'code', 'open'); end if;
+  if exists (select 1 from waitlist where class_id = c.id and phone = ph) then return json_build_object('ok', false, 'code', 'already_waiting'); end if;
+  insert into waitlist (class_id, first_name, phone, email) values (c.id, trim(p_first_name), ph, em);
+  select count(*) into pos from waitlist where class_id = c.id and notified_at is null;
+  return json_build_object('ok', true, 'code', 'waitlisted', 'position', pos);
+end $$;
+
+-- R24 (server only): when a seat is free, pick the next waiting person once (marked in the same step).
+create function claim_waitlist(p_class uuid) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare c released_class; w waitlist;
+begin
+  select * into c from released_class where id = p_class for update;
+  if not found or c.status <> 'open' or c.starts_at <= now() or seats_taken(c.id) >= c.seats_released then return null; end if;
+  select * into w from waitlist x where x.class_id = c.id and x.notified_at is null
+    and not exists (select 1 from booking b where b.class_id = c.id and b.phone = x.phone and b.status <> 'cancelled')
+    order by x.created_at, x.id limit 1 for update skip locked;
+  if not found then return null; end if;
+  update waitlist set notified_at = now() where id = w.id;
+  return json_build_object('first_name', w.first_name, 'email', w.email, 'class_id', c.id, 'class_type', c.class_type,
+    'starts_at', c.starts_at, 'studio', (select name from studio where id = c.studio_id));
+end $$;
+
+-- R19 (server only): classes that ended 1 h+ ago (within 3 days) with bookings still unmarked; each picked once.
+create function claim_attendance_nudges() returns json
+language sql volatile security definer set search_path = public as $$
+  with due as (
+    update released_class c set nudged_at = now()
+    where c.nudged_at is null and c.status = 'open'
+      and c.starts_at + make_interval(mins => c.duration_min + 60) <= now()
+      and c.starts_at > now() - interval '3 days'
+      and exists (select 1 from booking b where b.class_id = c.id and b.status = 'booked')
+    returning c.id)
+  select coalesce(json_agg(id), '[]'::json) from due
+$$;
+
+create function class_nudge_payload(p_class uuid) returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object('class_id', c.id, 'class_type', c.class_type, 'starts_at', c.starts_at, 'studio', s.name,
+    'notify_email', s.notify_email, 'owner_email', (select email from auth.users where id = s.owner_id),
+    'to_mark', (select count(*) from booking b where b.class_id = c.id and b.status = 'booked'))
+  from released_class c join studio s on s.id = c.studio_id where c.id = p_class
+$$;
+
+-- R21 (server only): the thank-you/feedback email goes once per booking, only to people who came.
+create function claim_thanks(p_booking uuid) returns boolean
+language sql volatile security definer set search_path = public as $$
+  with t as (update booking set thanked_at = now() where id = p_booking and status = 'attended' and thanked_at is null returning id)
+  select exists (select 1 from t)
+$$;
+
+-- R20: team pilot dashboard across studios (only emails listed in team_member).
+create function is_team() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from team_member t join auth.users u on lower(u.email) = lower(t.email) where u.id = auth.uid())
+$$;
+
+create function pilot_metrics(p_from date, p_to date) returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_team() then return json_build_object('ok', false, 'code', 'not_team'); end if;
+  return (
+    with cls as (select c.*, s.name as studio_name, s.daba_fee_pct as pct from released_class c join studio s on s.id = c.studio_id
+                 where c.starts_at >= p_from and c.starts_at < p_to + 1),
+    per as (select c.id, c.studio_id, c.studio_name, c.price_mad, c.pct, c.seats_released as released,
+              count(b.*) filter (where b.status <> 'cancelled') as booked,
+              count(b.*) filter (where b.status = 'attended') as came,
+              count(b.*) filter (where b.status = 'no_show') as no_show,
+              count(b.*) filter (where b.status = 'cancelled' and b.cancelled_late) as late_cancel,
+              count(b.*) filter (where b.feedback = 'yes') as fb_yes,
+              count(b.*) filter (where b.feedback = 'no') as fb_no
+            from cls c left join booking b on b.class_id = c.id
+            group by c.id, c.studio_id, c.studio_name, c.price_mad, c.pct, c.seats_released),
+    st as (select studio_id, studio_name as name, count(*) as classes, sum(released) as released, sum(booked) as booked,
+              sum(came) as came, sum(no_show) as no_show, sum(late_cancel) as late_cancel, sum(fb_yes) as fb_yes, sum(fb_no) as fb_no,
+              sum(round((came + no_show + late_cancel) * price_mad * pct / 100, 2)) as daba_fee_mad
+           from per group by studio_id, studio_name),
+    goers as (select c.studio_id, b.phone, count(*) as visits from booking b join released_class c on c.id = b.class_id
+              where b.status = 'attended' and c.starts_at < p_to + 1 group by c.studio_id, b.phone),
+    st2 as (select st.*,
+              (select count(*) from goers g where g.studio_id = st.studio_id and g.visits >= 2) as came_back,
+              (select count(*) from goers g where g.studio_id = st.studio_id) as goers,
+              exists (select 1 from released_class r where r.studio_id = st.studio_id
+                      and r.created_at >= (select min(created_at) from released_class f where f.studio_id = st.studio_id) + interval '7 days')
+                as releasing_after_week1
+            from st)
+    select json_build_object('ok', true, 'from', p_from, 'to', p_to,
+      'targets', json_build_object('extra_per_class', 2, 'came_back_pct', 30),
+      'totals', json_build_object(
+        'studios', count(*), 'classes', coalesce(sum(classes),0), 'released', coalesce(sum(released),0),
+        'booked', coalesce(sum(booked),0), 'came', coalesce(sum(came),0), 'no_show', coalesce(sum(no_show),0),
+        'late_cancel', coalesce(sum(late_cancel),0),
+        'extra_per_class', case when sum(classes) > 0 then round(sum(came)::numeric / sum(classes), 2) else 0 end,
+        'show_up_pct', case when sum(came + no_show) > 0 then round(100.0 * sum(came) / sum(came + no_show)) else null end,
+        'goers', coalesce(sum(goers),0), 'came_back', coalesce(sum(came_back),0),
+        'came_back_pct', case when sum(goers) > 0 then round(100.0 * sum(came_back) / sum(goers)) else null end,
+        'studios_releasing_after_week1', count(*) filter (where releasing_after_week1),
+        'feedback_yes', coalesce(sum(fb_yes),0), 'feedback_no', coalesce(sum(fb_no),0),
+        'daba_fee_mad', coalesce(sum(daba_fee_mad),0)),
+      'studios', coalesce(json_agg(json_build_object('name', name, 'classes', classes, 'released', released, 'booked', booked,
+        'came', came, 'no_show', no_show, 'late_cancel', late_cancel,
+        'extra_per_class', round(came::numeric / classes, 2),
+        'show_up_pct', case when came + no_show > 0 then round(100.0 * came / (came + no_show)) end,
+        'goers', goers, 'came_back', came_back, 'releasing_after_week1', releasing_after_week1,
+        'feedback_yes', fb_yes, 'feedback_no', fb_no, 'daba_fee_mad', daba_fee_mad) order by name), '[]'::json))
+    from st2);
+end $$;
+
 -- ---------- Bounded permissions ----------
 revoke all on all tables in schema public from public;
 revoke execute on all functions in schema public from public;
@@ -528,15 +701,16 @@ do $$ begin
     revoke execute on all functions in schema public from anon, authenticated;
     -- anyone (signed in or not)
     grant execute on function get_class(uuid), list_open_classes(text,int,text), book_seat(uuid,text,text,text,text),
-      my_booking(uuid), cancel_booking(uuid) to anon, authenticated;
+      my_booking(uuid), cancel_booking(uuid), give_feedback(uuid,text,text), join_waitlist(uuid,text,text,text) to anon, authenticated;
     -- signed-in accounts only
     grant execute on function my_profile(), save_profile(text,text), my_bookings(), create_studio(text,text,text,text),
       my_studios(), owner_studio(uuid), owner_update_studio(uuid,text,text,text,double precision,double precision,text,boolean),
-      owner_release(uuid,timestamptz,text,text,numeric,int,boolean,text,int), owner_import_classes(uuid,jsonb,boolean),
+      owner_release(uuid,timestamptz,text,text,numeric,int,boolean,text,int,int), owner_import_classes(uuid,jsonb,boolean),
       owner_withdraw(uuid), owner_set_listed(uuid,boolean), owner_classes(uuid), owner_bookings(uuid),
-      owner_mark(uuid,text), owner_summary(uuid,date) to authenticated;
+      owner_mark(uuid,text), owner_summary(uuid,date), pilot_metrics(date,date) to authenticated;
   end if;
   if exists (select 1 from pg_roles where rolname = 'service_role') then
-    grant execute on function notification_payload(uuid), log_notification(uuid,text,text,text,text,text) to service_role;
+    grant execute on function notification_payload(uuid), log_notification(uuid,text,text,text,text,text),
+      claim_waitlist(uuid), claim_attendance_nudges(), class_nudge_payload(uuid), claim_thanks(uuid) to service_role;
   end if;
 end $$;
