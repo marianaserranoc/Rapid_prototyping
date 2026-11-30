@@ -9,7 +9,7 @@
 
 | # | What we believed | What showed us otherwise | What we changed | Evidence type |
 |---|---|---|---|---|
-| 1 | The venture would start in Egypt | [team to add the reason] | Moved the market to Morocco (Casablanca and Rabat) | [team to add] |
+| 1 | The venture would start in Egypt | Egypt's boutique-studio booking market was already taken by NOVA, a credit-based booking platform (`interview-nova-founder.md`) | Moved the market to Morocco (Casablanca and Rabat), where we found no comparable platform (`market-alternatives.md`) | REPORTED (NOVA founder) + desk research |
 | 2 | Owners' problem is timing: off-peak classes sit at the wrong hour | Cross-review flagged the claim as unsupported; it couldn't be told apart from "nobody wants that slot" | Moved the riskiest assumption to the goer side: people won't commit before trying | AI critique, then team decision (`ai-usage-log.md`) |
 | 3 | A single-group test would prove the assumption | A positive result couldn't separate commitment from timing or awareness | Two-group test: no-package vs. normal terms, same class | Team reasoning (`experiment-card.md`) |
 | 4 | Any goer could get the trial offer | Owners B and C would only take part if they choose the seats and regulars never see the offer | **New clients only, owner picks the seats**; became the ERRC Create move | Real owner interviews (`user-feedback.md`) |
