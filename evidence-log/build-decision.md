@@ -2,6 +2,22 @@
 
 **Decision (13 Oct 2026): GO, narrowly.** Build only the First Working Skeleton in `specs/2026-10-12-off-peak-seat-booking/`. Nothing else is built until the Phase 2 pilot shows that reservations turn into attendance.
 
+
+## Update, 30 Nov 2026: ITERATE, not invest yet
+**What changed since 13 Oct:** the skeleton grew into the live app (`daba-app.netlify.app`, specs R1–R24, 68/68 ground-truth cases). On 30 Nov **Owner G** (Casablanca) ran the first real class through it: 4 seats released, 3 booked, 3 came; for the week 4 first visits, 0 no-shows, 680 MAD from people who came, a 102 MAD fee shown, not charged (`user-feedback.md` §6). Owners D and E accepted the 15% fee on 29 Nov. Still not met: the owner test (4 owners would offer it, against 5 of 8) and any evidence that newcomers come back.
+
+**Next move:** a **6-week pilot** with the same flow every week, to answer one question: do first-time goers come back at full price?
+
+| | |
+|---|---|
+| Pilot owners | **Owner G** (Casablanca), who ran the first real class; **Owners D** (Casablanca) **and E** (Rabat), who tested the owner side in Round 2 |
+| Start | **Week of 7 Dec 2026**, for 6 weeks (to mid-January 2027) |
+| Owner of the pilot on our side | The team; weekly check of the team dashboard (`team.html`, R20) |
+| Main metric | ≥ 30% of first-time goers come back within 6 weeks (`pricing-and-metrics.md` §4) |
+| Guardrails | ≥ 2 extra people per released class · show-up ≥ 80% · every pilot studio still releasing after week 1 |
+
+**What we do at the end (written in advance):** no owner releases a real seat → stop building; people book but don't come → pivot on price or certainty; fewer than 30% come back → rethink the model; they come back and the guardrails hold → invest in more studios.
+
 ---
 
 ## 1. What we had to know before building, and what we know now
@@ -34,7 +50,7 @@ Only what the pilot needs to measure attendance and return:
 | Not now | Why not |
 |---|---|
 | Online payments | Adds legal and trust risk the pilot doesn't need; goers pay at the studio |
-| Credits, subscriptions, multi-studio passes | NOVA's subscription failed at first; credits make us an aggregator, which owners distrust |
+| Credits, subscriptions, multi-studio passes | Not yet: NOVA's subscription failed at first; credits make us an aggregator, which owners distrust. Planned later, once studios and goers trust us (`pricing-and-metrics.md` §2) |
 | Discounts or dynamic pricing | Contradicts the Eliminate move and every condition owners A–E set |
 | A native app | Goers book from Instagram and WhatsApp links; a mobile web page is enough |
 | Owner self-service onboarding, more cities | Not before 2–3 pilot studios work by hand |
