@@ -12,7 +12,7 @@ This document gathers the business-model contradictions, experimental limitation
 
 | # | Gap | Severity | Status | Next action | Linked to |
 |---|---|---|---|---|---|
-| 1 | Trial-then-vanish vs. trial-then-convert | **Critical** | Open: **now the riskiest assumption** | Phase 2 pilot: track attendance, payment and a second full-price booking for every newcomer | `assumptions.md` 1.2, 3.1 |
+| 1 | Trial-then-vanish vs. trial-then-convert | **Critical** | Open: **now the riskiest assumption** | Phase 2 pilot: track attendance, payment and a second full-price booking for every newcomer. **30 Nov:** first real class tracked on the live app (4 booked, 4 came, 0 no-shows, all first visits); return not measurable until next week | `assumptions.md` 1.2, 3.1 |
 | 2 | No result yet for the two-arm primary test | Critical | **Closed 12 Oct**: 16/25 vs. 7/25, +36 pp, p = 0.011 (Supports) | Attendance moves to the Phase 2 pilot | `ab-test-results.md`, `experiment-card.md` |
 | 3 | No concurrent control in the card trials | — | **Closed: the card trials were illustrative examples, not evidence** (sprint feedback) | Nothing; the real test had a control arm | `oz-trials.md` |
 | 4 | Booking certainty vs. commitment risk | High | Partly addressed | Commitment: answered at reservation level (A/B). Certainty: kept in the product (G2, G4); measure confirmation time vs. drop-outs in the pilot | `JTBD.md`, G2, G4 |
@@ -21,7 +21,7 @@ This document gathers the business-model contradictions, experimental limitation
 | 7 | Modality and geography baseline | Medium | Open | Count real studios on Google Maps; record modality and capacity of each pilot studio | `Fermi_estimate.md` |
 | 8 | Acute push vs. learned resignation (owners) | Medium | Partly addressed | 5 of 6 owners reject discounting; 5 of 6 open to the offer. Test whether any commits a real class | `JTBD.md`, `gym_owners.md` |
 | 9 | Owner operational bandwidth and control | High | Open | Seat-release walk-through with Owner D or E using their current tools | `assumptions.md` 2.3 |
-| 10 | Owner sample below threshold | Medium | **Partly closed**: 5 of the 5–8 owners | 1–3 more interviews; first commitments to a date | `experiment-card.md` Layer 1 |
+| 10 | Owner sample below threshold | Medium | **Open**: 6 of the planned 8 owners interviewed; 4 would offer it against the required 5 (**not met yet**, corrected 30 Nov) | 1–3 more interviews; first commitments to a date | `experiment-card.md` Layer 1 |
 | 11 | AI-simulated responses in evidence files | Medium | Addressed | Kept labelled and excluded from all counts | `gym_owners.md`, `ai-usage-log.md` |
 | 12 | **Examples counted as evidence** | High | **New, addressed 12 Oct** | Card trials and Example-G3 relabelled; every dependent claim withdrawn or re-grounded (`assumptions.md`, "What changed") | `oz-trials.md`, `gym_goers.md` |
 | 13 | **Price vs. commitment not fully separated** | High | **New, partly addressed**; G6 (13 Oct) names price as her main barrier | Split by arm: all 10 commitment declines in Arm B; price/gym in both arms (A 6, B 4). Still, Arm B asked for 900 MAD up front, so "won't commit" and "won't pay 900 at once" move together. Watch second-visit price in the pilot | `ab-test-results.md` |
