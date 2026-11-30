@@ -7,6 +7,7 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 
 ## Working Backwards: press-release opener
 *A future customer story we are testing, not a claim about today. Quotes are illustrative.*
+*Note (30 Nov): this story was written on 13 Oct, when only first-time visitors could book. The team dropped that rule on 28 Nov (anyone can book), against Owners C, D and E; it is under review (`specs/decision-log.md`).*
 
 ### Boutique studios in Casablanca fill their quiet classes without a single discount
 *Studio owners choose which off-peak seats to open to first-time visitors, at their normal price; newcomers get a confirmed place in seconds with no package to buy.*
@@ -30,21 +31,23 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 ## Submission links
 | | Link |
 |---|---|
-| Classes app (start here) | _`https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/` once deployed_ |
-| Studio space | _`https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/owner.html`_ |
+| Classes app (start here) | https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/ |
+| Studio space | https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/owner.html |
+| Team dashboard | https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/team.html (team emails only) |
 | Backup demo | `prototype/demo/` (screenshots of the full story) · _screen recording link_ |
 | Presentation | _link_ |
 | Final version | git tag `final` |
 
-## Where we are (27 Nov 2026)
+## Where we are (30 Nov 2026)
 | | Status |
 |---|---|
-| **Built (v2, 28 Nov)** | Classes app with Motiva's structure (Explore list/map + near me + categories, class page, demo card payment, ticket, My bookings, Profile) and an owner dashboard (sign-up, studio location, classes by hand or **Excel import**, attendance, report). Six sub-features, each end to end (`prototype/README.md`) |
-| **Accounts and messages (v3)** | Owners and goers have accounts; every booking and cancellation automatically emails the goer and the studio and WhatsApps the goer, each message logged (`specs/2026-11-28-accounts-and-confirmations/`) |
-| **Decisions to defend** | Anyone can book (newcomers-only rule removed, against Owners C, D, E); card payment is a labelled demo; the map is a hypothesis (`specs/decision-log.md`) |
-| **Validated against ground truth** | 51/51 reference cases + 9/9 message cases with known answers, rerun after every change (`prototype/scores.md`); mutation checks prove the tests catch overbooking, a regular slipping through, and data exposure (`prototype/tests/mutation-checks.md`) |
-| **Security** | RLS with no direct table access, rules enforced server-side, PIN-gated owner actions, no secrets in Git, secret scan (`specs/tech-stack.md`) |
-| **Next evidence** | Round 2: a real owner releases a real class and at least 3 newcomers book (`evidence-log/user-feedback.md`, section 6) |
+| **Built** | Classes app (Explore list/map + near me + categories, class page, demo card, ticket, My bookings, Profile, **waitlist**, one-question feedback); owner dashboard (account + invite code, studio location, classes by hand, **weekly repeat** or Excel import, attendance, report with **came back** and the **Daba fee**, shown not charged); **team dashboard** (`team.html`) against the Phase 2 targets. Specs: `specs/2026-11-27-*` to `specs/2026-11-29-*` |
+| **Automatic emails** | Booking and cancellation (goer + studio), "who came?" to the owner after class, thank-you + feedback + next classes, "a seat opened" for the waitlist; all logged. No SMS (cost); WhatsApp only through the goer's own tap |
+| **Decisions to defend** | Anyone can book (newcomers-only rule removed, against Owners C, D, E); card payment is a labelled demo; the 15% Daba fee is **under review** after both pilot owners objected (D: no-shows, E: regulars); the map is a hypothesis (`specs/decision-log.md`) |
+| **Validated against ground truth** | **68/68** reference cases + **14/14** message cases with known answers, rerun after every change (`prototype/scores.md`); mutation checks prove the tests catch overbooking and data exposure |
+| **Security** | RLS with no direct table access; rules enforced server-side; owners sign in with email + password and only act on their own studio; creating a studio needs the team's invite code; no secrets in Git; secret scan (`specs/tech-stack.md`) |
+| **Real-user testing** | Round 1 (Oct): 6 owner + 7 goer interviews and a 50-person A/B test. **Round 2 (27–29 Nov):** 3 owners and 8 goers used the prototype themselves; 12 results, 9 problems found (backlog B1–B9) (`evidence-log/user-feedback.md` §6) |
+| **Next** | Retest with Owner D; then the Phase 2 pilot with Owners D and E |
 
 ## Where we were at the Phase 1 gate (13 Oct 2026)
 
