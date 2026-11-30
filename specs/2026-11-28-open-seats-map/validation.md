@@ -15,6 +15,8 @@
 | GT-D10 | Category = pilates | Only pilates classes | R9 |
 | Browser | "Near me" | Explanation shown first; with permission, cards show km and sort by distance | R14 |
 
+*R14 has no ground-truth case: "near me" runs only in the browser (the phone's location never reaches the server), so it is checked by hand and in the browser run. R18 was never used: the number was skipped when the pilot features were numbered R19–R24.*
+
 ## Mutation checks
 Removing the `listed` filter fails GT-D02 and GT-D09; removing the seats-left filter fails GT-D03 (`prototype/tests/mutation-checks.md`).
 
