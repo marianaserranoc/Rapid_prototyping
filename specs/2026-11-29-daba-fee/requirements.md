@@ -1,7 +1,7 @@
 # Requirements: Daba fee on every Daba booking, incl. no-shows and late cancellations (R17)
 
 **Added:** 29 Nov 2026. **Status:** PROPOSED, to validate in the Phase 2 pilot. Nothing is charged yet.
-**Under review after Round 2 (29 Nov):** both pilot owners read the fee correctly but object: Owner D to paying on no-shows ("If they don't show up, I'm paying for nothing"), Owner E to paying on regulars ("I'd rather pay per new person"). Options in `evidence-log/user-feedback.md` §6, backlog B9; the team decides before charging anything.
+**Round 2 (29 Nov):** both pilot owners read the fee correctly and **accepted it**. Comments to settle before charging: Owner D on no-shows ("15% is fine if the person actually comes. If they don't show up, I'm paying for nothing"), Owner E on regulars ("I'd rather pay per new person"). Options in `evidence-log/user-feedback.md` §6, backlog B9; the team decides before charging anything.
 **Why:** Daba has no revenue model (`specs/roadmap.md`: "commission per filled seat vs. monthly fee"). This makes one model visible on real bookings, so owners can react to a concrete number before any money moves.
 **Depends on:** R7 attendance, R8 weekly report.
 
