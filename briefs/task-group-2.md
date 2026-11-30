@@ -1,6 +1,6 @@
 # Brief: task group 2 · Newcomer booking
 
-**Spec:** `specs/2026-11-27-newcomer-booking/` (R3–R6) · **Written:** 27 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** _name_ (fill in)
+**Spec:** `specs/2026-11-27-newcomer-booking/` (R3–R6) · **Written:** 27 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** Mariana Serrano, Leen Hussein
 **Depends on:** task group 1 passing.
 
 ## Goal
