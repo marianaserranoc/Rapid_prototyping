@@ -1,6 +1,6 @@
 # Cost benchmark: cost per successful task
 
-**Successful task:** one newcomer booking that the owner marks as *came* (the outcome owners value, `user-feedback.md`).
+**Successful task:** one Daba booking that the owner marks as *came* (the outcome owners value, `user-feedback.md`). Since 28 Nov anyone can book, so the report also splits *first visits* and *came back* (R22).
 **Cost per successful task** = (running cost + AI build cost attributable to the period) ÷ successful tasks.
 
 ## Running cost (pilot scale: 2–3 studios)
@@ -12,7 +12,10 @@
 | Payments | Pay at the studio; card step is a demo | 0 MAD | Real card payments (CMI or an aggregator) add a per-transaction fee: get quotes before the decision in `decision-log.md` |
 | Confirmation emails | Brevo free plan | 0 MAD up to 300/day | Paid plans above that |
 | WhatsApp | Meta Cloud API test number | 0 MAD | Production: Meta per-conversation pricing for utility templates in Morocco: check current rates |
-| Map tiles | CARTO basemaps (OpenStreetMap data) | 0 MAD | Free for low traffic; check terms before launch |
+| Map tiles | OpenStreetMap tiles (CARTO only with a free key) | 0 MAD | Changed 29 Nov: CARTO now requires a key. OpenStreetMap's tile servers are for light use with attribution: move to a keyed provider before launch |
+| Scheduled emails | Supabase Cron + pg_net ("who came?", R19) | 0 MAD | Included in the Supabase free plan; counts against the 300 emails/day |
+| SMS | Not used | 0 MAD | Considered 29 Nov and dropped: Brevo SMS needs paid credits, ~2 SMS per message (long ticket link), and a sender ID for Morocco |
+| Email sender domain | Not yet (sender is `@student.ie.edu`) | 0 MAD now | Needed: IE's Outlook soft-bounces the current sender. A domain of our own costs a small yearly fee: check a registrar before buying |
 | AI at run time | None: no AI in the core flow (`tech-stack.md`, AI Fit Decision) | 0 MAD | By design |
 
 ## Build cost (AI)
@@ -24,7 +27,11 @@
 ## Measured
 | Period | Successful tasks (came) | Running cost | Cost per successful task |
 |---|---|---|---|
-| Phase 1 real-owner run | _from summary screen_ | 0 MAD | _compute_ |
+| Round 2 (27–29 Nov) | Not counted: sample classes in test sessions, not real bookings (`user-feedback.md` §6) | 0 MAD | n/a |
 | Phase 2 pilot | _from summary screen_ | 0 MAD | _compute_ |
 
 **Reading it:** running cost is ~0 at pilot scale, so the number that matters is **build cost ÷ newcomers who came**, and whether owners would pay more than that per newcomer (revenue model question in `roadmap.md`, Later).
+
+## Revenue side (proposed, not charged)
+The 15% Daba fee (R17) is shown in the owner's report but not charged, and is **under review** after Round 2 (Owner D objects to paying on no-shows; Owner E to paying on regulars). Example: on a 230 MAD class, one successful task would bring Daba 34.50 MAD. Compare that with the cost per successful task once the pilot gives a real count.
+
