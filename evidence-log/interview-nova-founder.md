@@ -19,7 +19,7 @@
 ### Market timing: why it worked in Egypt
 | # | What he said | Type |
 |---|---|---|
-| M1 | NOVA launched at **the right moment**: Egypt is going through a **boom in pilates, Hyrox** and similar boutique and group-fitness formats [team to add any other formats he named] | REPORTED |
+| M1 | NOVA launched at **the right moment**: Egypt is going through a **boom in pilates, Hyrox** and similar boutique and group-fitness formats | REPORTED |
 
 ### Goer side: what made people adopt
 | # | What he said | Type |
