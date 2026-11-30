@@ -1,7 +1,7 @@
-# Brief: task group 5 · v2 rebuild (owner onboarding + import, demo payment, Motiva structure)
+# Brief: task group 5 · v2 rebuild (owner onboarding + import, demo payment, app structure modelled on Motiva, an earlier booking-app project by a team member)
 
 **Specs:** `specs/2026-11-28-owner-onboarding-and-import/`, `specs/2026-11-28-demo-payment/`, `specs/2026-11-28-open-seats-map/` (v2) · **Decisions:** `specs/decision-log.md` (28 Nov)
-**Written:** 28 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** _name_ (fill in)
+**Written:** 28 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** Karim Shaalan
 
 ## Goal
 Owners can onboard themselves and load a week of classes from Excel in minutes; goers explore by list, map or "near me", book, choose pay-at-studio or a clearly labelled demo card, and keep tickets in My bookings.
