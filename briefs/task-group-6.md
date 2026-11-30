@@ -10,7 +10,7 @@ Studios and goers have real accounts; every booking and cancellation automatical
 **Not allowed:** API keys or secrets in Git (they live in Supabase secrets); sending from the browser; showing one person's data to another; making accounts compulsory for booking.
 
 ## Done when
-- [ ] 51/51 database cases, 9/9 message cases, browser run passes
+- [ ] 51/51 database cases, 9/9 message cases, browser run passes (at the time; 68/68 and 14/14 now)
 - [ ] Schema upgrade tested on a copy of the v2 database: no data lost, safe to re-run
 - [ ] Mutation checks M10–M12 caught
 - [ ] Setup steps for Supabase, Brevo and Meta written in `prototype/README.md`
