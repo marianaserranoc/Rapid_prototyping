@@ -36,8 +36,8 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 | Studio space (owners) | https://daba-app.netlify.app/owner |
 | Team dashboard | https://daba-app.netlify.app/team (team emails only) |
 | Backup host (GitHub Pages) | https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/ |
-| Backup demo | `prototype/demo/` (screenshots of the full story) · _screen recording link_ |
-| Presentation | _link_ |
+| Backup demo | `prototype/demo/` (screenshots of the full story, incl. the real class on 30 Nov) |
+| Presentation | `presentation/Daba-presentation.html` (offline, video included: open in a browser, F for full screen) |
 | Final version | git tag `final` |
 
 ## Where we are (30 Nov 2026)
@@ -45,10 +45,11 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 |---|---|
 | **Built** | Classes app (Explore list/map + near me + categories, class page, demo card, ticket, My bookings, Profile, **waitlist**, one-question feedback); owner dashboard (account + invite code, studio location, classes by hand, **weekly repeat** or Excel import, attendance, report with **came back** and the **Daba fee**, shown not charged); **team dashboard** (`team.html`) against the Phase 2 targets. Specs: `specs/2026-11-27-*` to `specs/2026-11-29-*` |
 | **Automatic emails** | Booking and cancellation (goer + studio), "who came?" to the owner after class, thank-you + feedback + next classes, "a seat opened" for the waitlist; all logged. No SMS (cost); WhatsApp only through the goer's own tap |
-| **Decisions to defend** | Anyone can book (newcomers-only rule removed, against Owners C, D, E); card payment is a labelled demo; the 15% Daba fee is **under review** after both pilot owners objected (D: no-shows, E: regulars); the map is a hypothesis (`specs/decision-log.md`) |
+| **Economics** | Cost per successful booking 0 MAD to run today (≈ 1.9 MAD at 10 studios, ≈ 0.5 at 50, with paid plans and an accountant); proposed price 15% of each Daba booking, a **hypothesis** both pilot owners accepted on 29 Nov (D: fine if the person comes; E: would also consider a fee per new person); main metric: ≥ 30% of first-time goers come back within 6 weeks, plus 3 guardrails (`evidence-log/pricing-and-metrics.md`, `prototype/cost-benchmark.md`) |
+| **Decisions to defend** | Anyone can book (newcomers-only rule removed, against Owners C, D, E); card payment is a labelled demo; the 15% Daba fee is shown, not charged, and **accepted by both pilot owners** (29 Nov), with two points to settle before charging: no-shows (D) and regulars (E); the map is a hypothesis (`specs/decision-log.md`) |
 | **Validated against ground truth** | **68/68** reference cases + **14/14** message cases with known answers, rerun after every change (`prototype/scores.md`); mutation checks prove the tests catch overbooking and data exposure |
 | **Security** | RLS with no direct table access; rules enforced server-side; owners sign in with email + password and only act on their own studio; creating a studio needs the team's invite code; no secrets in Git; secret scan (`specs/tech-stack.md`) |
-| **Real-user testing** | Round 1 (Oct): 6 owner + 7 goer interviews and a 50-person A/B test. **Round 2 (27–30 Nov):** 3 owners and 8 goers used the prototype themselves; 12 results, 9 problems found (backlog B1–B9); **30 Nov: first real class run end to end** (4 seats released, 3 booked, 3 came; week: 680 MAD, 102 MAD fee) (`evidence-log/user-feedback.md` §6) |
+| **Real-user testing** | Round 1 (Oct): 6 owner + 7 goer interviews and a 50-person A/B test. **Round 2 (27–30 Nov):** 3 owners and 12 goers used the prototype themselves (incl. Owner G's real class with G14–G17 on 30 Nov); 12 results, 9 problems found (backlog B1–B9); **30 Nov: first real class run end to end** (4 seats released, 3 booked, 3 came; week: 680 MAD, 102 MAD fee) (`evidence-log/user-feedback.md` §6) |
 | **Next** | Phase 2 pilot with Owners D and E: same flow every week, to see whether first-time goers come back |
 
 ## Where we were at the Phase 1 gate (13 Oct 2026)
@@ -87,47 +88,60 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 
 ```
 .
-├── README.md                  ← you are here
-├── AGENTS.md                  ← rules every coding agent follows
+├── README.MD                  ← you are here
+├── AGENTS.md                  ← rules every coding agent follows, and how agents built Daba
+├── netlify.toml               ← live hosting (Netlify) + the build label shown in every footer
 ├── agents/
 │   └── persona-agent.md       ← rehearsal with synthetic personas (never evidence)
 ├── specs/                     ← what we build, under which constraints
 │   ├── mission.md
-│   ├── tech-stack.md          ← decisions, security controls, run / undo / backup
+│   ├── tech-stack.md          ← decisions, security controls, run / undo / roll back / backup
 │   ├── roadmap.md             ← phases + current behaviour
-│   ├── 2026-11-27-seat-release-and-member-list/   ← sub-feature 1 (R1, R2)
+│   ├── decision-log.md        ← what we decided, and the evidence for or against
+│   ├── 2026-11-27-seat-release-and-member-list/   ← sub-feature 1 (R1; R2 removed 28 Nov)
 │   ├── 2026-11-27-newcomer-booking/               ← sub-feature 2 (R3–R6)
 │   ├── 2026-11-27-attendance-and-summary/         ← sub-feature 3 (R7, R8)
 │   ├── 2026-11-28-open-seats-map/                 ← sub-feature 4 (R9, R14 near me; hypothesis)
 │   ├── 2026-11-28-owner-onboarding-and-import/    ← sub-feature 5 (R11–R13: sign-up, location, Excel)
 │   ├── 2026-11-28-demo-payment/                   ← sub-feature 6 (R10, disclosed simulation)
 │   ├── 2026-11-28-accounts-and-confirmations/     ← sub-feature 7 (R11 v3, R15, R16)
-│   ├── decision-log.md                            ← what we decided, and the evidence for or against
+│   ├── 2026-11-29-daba-fee/                       ← sub-feature 8 (R17, shown not charged)
+│   ├── 2026-11-29-pilot-features/                 ← sub-feature 9 (R19–R24: who-came email, dashboard, feedback, came back, weekly repeat, waitlist)
 │   └── 2026-10-12-off-peak-seat-booking/          ← original combined spec (superseded)
-├── briefs/                    ← bounded build brief per task group (1–6), with review checklist
-├── prototype/                 ← the First Working Skeleton: schema, pages, ground truth, tests, demo
+│   (each feature folder: requirements.md, plan.md, validation.md)
+├── briefs/                    ← build brief per task group (1–8), with scope, checks and review checklist
+├── prototype/                 ← the working app: schema, pages, Edge Function, ground truth, tests, demo
+│   ├── supabase/              ← schema.sql (all rules), cron.sql, undo.sql, functions/notify (emails)
+│   ├── web/                   ← the pages served by Netlify
+│   ├── ground-truth/          ← cases.json (68 cases with known answers) + last-run.json
+│   ├── tests/                 ← runner, email tests, browser run, mutation checks, secret scan
+│   ├── scores.md              ← every ground-truth run, with its commit
+│   ├── cost-benchmark.md      ← cost per successful task, build cost
+│   └── demo/                  ← screenshots of the full story, incl. the real class on 30 Nov
+├── presentation/              ← the final deck as one offline HTML file (video included)
 ├── booking-test/              ← two-version booking page used in the reservation test
 ├── test-brief.md              ← one-page brief of the test and interviews
-├── downloads/                 ← AI helper prompts used
+├── downloads/                 ← course AI prompts used
 ├── evidence-log/              ← what we know, and what supports it
 │   ├── opportunity.md   goals.md   assumptions.md   experiment-card.md
 │   ├── recruitment.md   JTBD.md    ERRC.md          user-feedback.md
 │   ├── market-alternatives.md   Fermi_estimate.md   open-gaps.md
 │   ├── interview-nova-founder.md   opportunity-v02.md
 │   ├── ab-test-results.md       ← A/B reservation test: results and per-participant log
+│   ├── ab-test-analysis.md      ← how sure we are: intervals, fragility, threats to validity
 │   ├── interviews/
 │   │   ├── README.md              ← index: every real interview, its code, transcript and recording
-│   │   ├── transcriptions/        ← one report per interview (owners D, E, F; goers G4–G8)
+│   │   ├── transcriptions/        ← one report per interview
 │   │   └── audio-video/           ← the recordings
 │   ├── pivot-log.md             ← how evidence changed our decisions
 │   ├── size-of-the-prize.md     ← what empty seats are worth, from our own owner data
+│   ├── pricing-and-metrics.md   ← cost, price, fit, main metric and guardrails (economics)
 │   ├── blue-ocean.md            ← where we stop competing on price; what's hard to copy
-│   ├── build-decision.md        ← go/no-go: what we build first, what we won't, kill criteria
-│   ├── ab-test-analysis.md      ← how sure we are: intervals, fragility, threats to validity
+│   ├── build-decision.md        ← go/no-go, next move, pilot owners and start date, kill criteria
 │   ├── pre-mortem.md            ← how Daba could fail, early warnings, what we'd do
 │   ├── ai-usage-log.md
 │   └── personas/
-│       ├── persona-selection.md   ← why these personas, and the fate of the other 12 candidates
+│       ├── persona-selection.md   ← why these personas, and the fate of the other candidates
 │       ├── selected_personas/     ← gym_goers, gym_owners, interview questions, oz-trials (example only)
 │       └── hypothetical/          ← candidates not selected, kept for traceability
 ├── Venture_Skeleton _v0/      ← first skeleton page (timing hypothesis, before pivot #2)
