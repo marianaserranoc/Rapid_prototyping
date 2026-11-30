@@ -25,5 +25,5 @@ An owner releases seats for one class at her own price and can withdraw unbooked
 
 ## Review checklist (human)
 - Does any code path change `price_mad` after release? (should be none; GT-A02 static check)
-- Is the member check in SQL, not only in the page?
+- ~~Is the member check in SQL, not only in the page?~~ (retired 28 Nov with R2)
 - Read `normalize_phone`: would a real Moroccan number from the pilot owner's list match?
