@@ -21,8 +21,8 @@
 ## Build cost (AI)
 | Item | Measure | Value |
 |---|---|---|
-| Coding-agent sessions to build v1 | Sessions / hours logged in `ai-usage-log.md` | _fill in_ |
-| Subscription or API spend in the build period | MAD | _fill in from the team's plans_ |
+| Coding-agent sessions to build v1 | Sessions logged in `ai-usage-log.md` | 17 logged sessions, 27–30 Nov (build of v1–v3); hours not tracked |
+| Subscription or API spend in the build period | MAD | One existing Claude subscription, already paid by a team member; no API spend and no other paid AI tool. Extra cost of the build: 0 MAD |
 
 ## Measured
 | Period | Successful tasks (came) | Running cost | Cost per successful task |
@@ -33,5 +33,5 @@
 **Reading it:** running cost is ~0 at pilot scale, so the number that matters is **build cost ÷ newcomers who came**, and whether owners would pay more than that per newcomer (revenue model question in `roadmap.md`, Later).
 
 ## Revenue side (proposed, not charged)
-The 15% Daba fee (R17) is shown in the owner's report but not charged, and is **under review** after Round 2 (Owner D objects to paying on no-shows; Owner E to paying on regulars). Example: on a 230 MAD class, one successful task would bring Daba 34.50 MAD. Compare that with the cost per successful task once the pilot gives a real count.
+The 15% Daba fee (R17) is shown in the owner's report but not charged, and was **accepted by both pilot owners** in Round 2 (29 Nov), with two points to settle before charging: no-shows (Owner D) and regulars (Owner E). Example: on a 230 MAD class, one successful task would bring Daba 34.50 MAD. Compare that with the cost per successful task once the pilot gives a real count.
 
