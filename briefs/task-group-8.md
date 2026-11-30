@@ -1,6 +1,6 @@
 # Brief: task group 8 · Pilot features
 
-**Spec:** `specs/2026-11-29-pilot-features/` (R19–R24) · **Written:** 29 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** _name_ (fill in)
+**Spec:** `specs/2026-11-29-pilot-features/` (R19–R24) · **Written:** 29 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** Yassin Hamed
 
 ## Goal
 Make the Phase 2 pilot measurable and keep owners releasing seats: "who came?" email to the owner (R19), team dashboard (R20), one-question feedback after class (R21), next classes + "came back" (R22), weekly repeat (R23), waitlist (R24). Email only, no SMS.
