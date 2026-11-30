@@ -26,6 +26,6 @@ Stored as data in `prototype/ground-truth/` and run by the test script; scores g
 | U1 | Pilot owner (D or E) releases seats for one real class | Completes it and says they would do it again |
 
 ## Must be trusted
-GT-A04 (regulars never see the offer) and GT-A02 (full price only). Any change near the member check reruns all A cases.
+GT-A02 (full price only) and GT-A01b (only the studio's own account can release). GT-A04 (regulars never see the offer) was **retired on 28 Nov** with the newcomers-only rule (`decision-log.md`).
 
 **Latest scored run:** `prototype/scores.md` · detail in `prototype/ground-truth/last-run.json` · mutation proof in `prototype/tests/mutation-checks.md`.
