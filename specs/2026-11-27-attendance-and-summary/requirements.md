@@ -7,6 +7,7 @@
 ## R7: Studio marks attendance
 - After the class, the owner or staff marks each booking attended or no-show, from a phone.
 - Marking can be corrected the same day.
+- **Source:** Owners C, D, E want to see who came and who is new (`user-feedback.md` §2); attendance is the Phase 2 measure (`experiment-card.md`, `roadmap.md`).
 
 ## R8: Owner sees the weekly report
 
