@@ -38,3 +38,11 @@ Owner creates an account (wrong invite refused), studio, classes; goer creates a
 | `select * from notification_log order by id desc` in Supabase | One row per message, status `sent` |
 
 **Latest scored run:** `prototype/scores.md`.
+
+## Planned: guest limit (R16 extension, 1 Dec, not built)
+Cases to write before the code (not in `cases.json` yet, so not in the 68):
+| Case | Expected |
+|---|---|
+| Guest books with a phone that has fewer than the limit (2–3) earlier guest bookings | Booked |
+| Guest books with a phone that has reached the limit | Refused with `account_required`; booking as a signed-in account works |
+| Signed-in account | Never limited |
