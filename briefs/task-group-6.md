@@ -1,6 +1,6 @@
 # Brief: task group 6 · Accounts and automatic confirmations
 
-**Spec:** `specs/2026-11-28-accounts-and-confirmations/` (R11 v3, R15, R16) · **Written:** 28 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** _name_ (fill in)
+**Spec:** `specs/2026-11-28-accounts-and-confirmations/` (R11 v3, R15, R16) · **Written:** 28 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** Khaled Hamawi
 
 ## Goal
 Studios and goers have real accounts; every booking and cancellation automatically emails the goer and the owner (and WhatsApps the goer), with each message logged.
