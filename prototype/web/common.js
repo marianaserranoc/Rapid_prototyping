@@ -110,3 +110,19 @@ function tabBar(active) {
     `<a href="${href}" ${k === active ? 'aria-current="page"' : ''}>${ICONS[k]}<span data-t="${label}">${t(label)}</span></a>`).join('');
   document.body.appendChild(nav);
 }
+
+// Version label: which commit this deploy runs. Netlify writes version.json at deploy time
+// (netlify.toml); elsewhere the file is absent and nothing is shown.
+fetch('version.json', { cache: 'no-store' })
+  .then(r => (r.ok ? r.json() : null))
+  .then(v => {
+    if (!v || !/^[0-9a-f]{7,40}$/.test(v.commit || '')) return;
+    const f = document.querySelector('.foot');
+    if (!f) return;
+    const p = document.createElement('p');
+    p.className = 'foot';
+    p.id = 'build';
+    p.textContent = 'build ' + v.commit.slice(0, 7);
+    f.after(p);
+  })
+  .catch(() => {});
