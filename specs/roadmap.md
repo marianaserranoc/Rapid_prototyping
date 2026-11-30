@@ -1,14 +1,13 @@
-# Roadmap — version 0.3 (28 Nov 2026)
+# Roadmap — version 0.4 (30 Nov 2026)
 
-## Current behaviour (what the live prototype does today)
-- **Owner** (`prototype/web/owner.html`, studio PIN): releases seats for a class at her own price; withdraws unbooked seats; adds/removes member numbers; marks who came; reads a weekly summary with *newcomers who came*.
-- **Classes app** (`prototype/web/index.html`, Motiva structure): Explore with list/map switch, Casablanca/Rabat, **near me** (asks permission, location stays on the phone), category chips; class page with mini map and directions; booking in two steps (details → pay at studio or **demo card**); ticket with WhatsApp share and cancel; **My bookings**; **Profile**. Anyone can book (28 Nov decision).
-- **Owner dashboard** (`prototype/web/owner.html`): sign up with an invite code; place the studio on a map; add classes by hand or **import an Excel schedule** (checked row by row, all or nothing); show/hide each class on the map; mark attendance; weekly report with fill rate and revenue.
-- **Guaranteed by tests:** no overbooking under concurrent bookings, price never changed by code, no goer data exposed, no card data sent or stored, imports all-or-nothing, strangers can't create studios. 45/45 ground-truth cases (`prototype/scores.md`).
-- **Accounts and confirmations (v3):** owners and goers have accounts (email + password); each booking/cancellation automatically emails the goer and the owner and WhatsApps the goer (Meta test number), all logged.
-- **Not yet:** real payments (demo only), WhatsApp to any number (needs an approved Meta template and business verification), reminders, recurring classes, real owner accounts, return-visit tracking, Arabic.
-- **Real-user status:** Phase 1 real-owner run and Phase 2 pilot not yet run (see `evidence-log/user-feedback.md`, Round 2).
-
+## Current behaviour (what the live prototype does today, 30 Nov)
+- **Classes app** (`prototype/web/index.html`, Motiva structure): Explore with list/map switch (OpenStreetMap tiles), Casablanca/Rabat, **near me** (location stays on the phone), category chips; class page with mini map and directions; booking in two steps (details → pay at the studio or **demo card**); ticket with WhatsApp share and cancel (free until **3 h before**, not after the start); **My bookings**; **Profile**. Anyone can book (28 Nov decision). A full class offers a **waitlist** (R24). After class, the ticket asks **"would you come back at full price?"** (R21).
+- **Owner dashboard** (`prototype/web/owner.html`): **account (email + password)**; a studio is created once with the team's **invite code**; place the studio on a map; add classes by hand, **repeated every week for 2–12 weeks** (R23), or **import an Excel schedule** (all or nothing); show/hide each class on the map; mark who came (labels "first visit" / "came before"); weekly report with fill rate, revenue, **first visits, came back** (R22) and the **Daba fee** (15%, shown, not charged; under review after Round 2, R17).
+- **Team dashboard** (`prototype/web/team.html`, team emails only): Phase 2 numbers across studios against the targets (R20).
+- **Automatic emails** (Brevo, logged): booking and cancellation to the goer and the studio; **"who came?"** to the owner ~1 h after class (R19, every 15 min once `supabase/cron.sql` is set up); **thank-you + feedback + next classes** when marked as came (R21, R22); **"a seat opened"** to the first person on the waitlist (R24). WhatsApp only through the goer's own tap (`wa.me`); no SMS (cost, 29 Nov).
+- **Guaranteed by tests:** no overbooking under concurrent bookings, price never changed by code, no goer data exposed, no card data sent or stored, imports all-or-nothing, strangers can't create studios, only the studio's owner can act on it, server-only functions closed to the web. **68/68** ground-truth cases and **14/14** message cases (`prototype/scores.md`).
+- **Not yet:** real payments (demo only), automatic WhatsApp to any number, SMS, Arabic, and the Round 2 backlog B1–B9 (`evidence-log/user-feedback.md` §6).
+- **Real-user status:** Round 2 done 27–29 Nov (3 owners, 8 goers used the prototype); retest pending; Phase 2 pilot not yet run.
 
 *Behaviours here, tasks in each feature's `plan.md`. Phase 0 and 1 in detail, later phases in outline. Each phase ends in validation, and a failed validation can stop or redirect the roadmap.*
 
@@ -24,7 +23,7 @@
 
 **If it had failed:** commitment isn't the barrier. The decline reasons pick the pivot: price, certainty of a spot, or trust in the coach (`experiment-card.md`, decision rule).
 
-## Phase 1 — First Working Skeleton: off-peak seat booking (Sessions 16–21) · **built 27 Nov, real-owner run pending**
+## Phase 1 — First Working Skeleton: off-peak seat booking (Sessions 16–21) · **built 27 Nov; real-user run done 27–29 Nov (Round 2)**
 **Behaviour:** an owner releases chosen off-peak seats; a new goer books one from a link with no package; the place is confirmed instantly; the studio marks who attended; the owner sees how many attendees were new.
 **Feature spec (split 27 Nov 2026 into three end-to-end sub-features):**
 1. `specs/2026-11-27-seat-release-and-member-list/` (R1, R2)
@@ -34,11 +33,13 @@
 5. `specs/2026-11-28-owner-onboarding-and-import/` (R11–R13)
 6. `specs/2026-11-28-demo-payment/` (R10, disclosed simulation)
 7. `specs/2026-11-28-accounts-and-confirmations/` (R11 v3, R15, R16)
+8. `specs/2026-11-29-daba-fee/` (R17, shown not charged; under review after Round 2)
+9. `specs/2026-11-29-pilot-features/` (R19–R24, to measure the Phase 2 pilot)
 
 Decisions and their evidence: `specs/decision-log.md`.
 
 Original combined spec kept in `specs/2026-10-12-off-peak-seat-booking/` for history.
-**Must pass:** every ground-truth case in each sub-feature's `validation.md`, including no double bookings, regulars never seeing the offer, and one end-to-end run with a real owner.
+**Must pass:** every ground-truth case in each sub-feature's `validation.md`, including no double bookings, and one end-to-end run with a real owner. ("Regulars never seeing the offer" was dropped with the newcomers-only rule on 28 Nov, `decision-log.md`.)
 
 ## Phase 2 — First structured testing round (Sessions 22–23)
 **Behaviour:** 2–3 pilot studios release real off-peak seats for two weeks; goers book through the skeleton. **Attendance and return visits are measured across studios.**
