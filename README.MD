@@ -31,9 +31,11 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 ## Submission links
 | | Link |
 |---|---|
-| Classes app (start here) | https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/ |
-| Studio space | https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/owner.html |
-| Team dashboard | https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/team.html (team emails only) |
+| Classes app (start here) | https://daba-app.netlify.app/ |
+| My bookings · Profile (goers) | https://daba-app.netlify.app/bookings · https://daba-app.netlify.app/profile |
+| Studio space (owners) | https://daba-app.netlify.app/owner |
+| Team dashboard | https://daba-app.netlify.app/team (team emails only) |
+| Backup host (GitHub Pages) | https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/ |
 | Backup demo | `prototype/demo/` (screenshots of the full story) · _screen recording link_ |
 | Presentation | _link_ |
 | Final version | git tag `final` |
@@ -46,8 +48,8 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 | **Decisions to defend** | Anyone can book (newcomers-only rule removed, against Owners C, D, E); card payment is a labelled demo; the 15% Daba fee is **under review** after both pilot owners objected (D: no-shows, E: regulars); the map is a hypothesis (`specs/decision-log.md`) |
 | **Validated against ground truth** | **68/68** reference cases + **14/14** message cases with known answers, rerun after every change (`prototype/scores.md`); mutation checks prove the tests catch overbooking and data exposure |
 | **Security** | RLS with no direct table access; rules enforced server-side; owners sign in with email + password and only act on their own studio; creating a studio needs the team's invite code; no secrets in Git; secret scan (`specs/tech-stack.md`) |
-| **Real-user testing** | Round 1 (Oct): 6 owner + 7 goer interviews and a 50-person A/B test. **Round 2 (27–29 Nov):** 3 owners and 8 goers used the prototype themselves; 12 results, 9 problems found (backlog B1–B9) (`evidence-log/user-feedback.md` §6) |
-| **Next** | Retest with Owner D; then the Phase 2 pilot with Owners D and E |
+| **Real-user testing** | Round 1 (Oct): 6 owner + 7 goer interviews and a 50-person A/B test. **Round 2 (27–30 Nov):** 3 owners and 8 goers used the prototype themselves; 12 results, 9 problems found (backlog B1–B9); **30 Nov: first real class run end to end** (4 seats released, 3 booked, 3 came; week: 680 MAD, 102 MAD fee) (`evidence-log/user-feedback.md` §6) |
+| **Next** | Phase 2 pilot with Owners D and E: same flow every week, to see whether first-time goers come back |
 
 ## Where we were at the Phase 1 gate (13 Oct 2026)
 
@@ -63,6 +65,7 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 | **Blue ocean** | Stop competing on price: full price, newcomers only, owner-chosen seats. The code is easy to copy; owner trust and newcomer-return data are not (`evidence-log/blue-ocean.md`) |
 | **Ready to build?** | **GO, narrowly:** only the First Working Skeleton, because attendance and return can only be measured with something real people can book (`evidence-log/build-decision.md`) |
 | **Fixed after sprint feedback** | Illustrative card trials and "Example-G3" relabelled as examples and removed from all evidence; JTBD now has two circumstances, with Pull and Anxiety marked as hypotheses; persona selection explained (`evidence-log/personas/persona-selection.md`) |
+| **Fixed after Group Project I feedback (30 Nov)** | Owner test in `experiment-card.md` now uses its original rule (5 of 8): **4 → not met yet** (it had been called a pass at 67%); `open-gaps.md` Gap 10 reopened; every AI-log row dated from Git history; empty `presentation/` file and the old `trial_1/` folder removed (still in Git history); pilot owner and date named in `build-decision.md` |
 
 ---
 
@@ -127,7 +130,6 @@ Rapid Prototyping with AI · IE University · Team: [Leen Hussein, Yassin Hamed,
 │       ├── persona-selection.md   ← why these personas, and the fate of the other 12 candidates
 │       ├── selected_personas/     ← gym_goers, gym_owners, interview questions, oz-trials (example only)
 │       └── hypothetical/          ← candidates not selected, kept for traceability
-├── trial_1/                   ← first versions of opportunity, assumptions and goals (kept to show the evolution)
 ├── Venture_Skeleton _v0/      ← first skeleton page (timing hypothesis, before pivot #2)
 └── prototype/prototype-v0.pdf ← v1 concierge nudge test (timing hypothesis; superseded, see pivot-log #2)
 ```
