@@ -33,7 +33,7 @@
 5. `specs/2026-11-28-owner-onboarding-and-import/` (R11–R13)
 6. `specs/2026-11-28-demo-payment/` (R10, disclosed simulation)
 7. `specs/2026-11-28-accounts-and-confirmations/` (R11 v3, R15, R16)
-8. `specs/2026-11-29-daba-fee/` (R17, shown not charged; under review after Round 2)
+8. `specs/2026-11-29-daba-fee/` (R17, shown not charged; accepted by both pilot owners in Round 2)
 9. `specs/2026-11-29-pilot-features/` (R19–R24, to measure the Phase 2 pilot)
 
 Decisions and their evidence: `specs/decision-log.md`.
