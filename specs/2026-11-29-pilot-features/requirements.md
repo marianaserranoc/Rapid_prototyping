@@ -11,6 +11,7 @@
 - A page for the Daba team (`team.html`), signed in, visible only to emails listed in `team_member`.
 - For a date range, per studio and in total: classes released, seats released, booked, came, no-shows, late cancels, **extra attendees per released class**, **show-up rate** (came ÷ (came + no-shows)), **still releasing after week one** (a class created 7+ days after the studio's first), **goers who came back** (2+ attended classes at the studio), **feedback** yes/no counts, Daba fee.
 - Phase 2/4 targets shown next to the totals: ≥ 2 extra attendees per class; owners still releasing after week one; ≥ 30% of goers come back.
+- **Source:** DECISION: the Phase 2 targets (`goals.md`, `roadmap.md` Phase 2) can only be checked across studios if the team can see them in one place.
 
 ## R21: One-question feedback after class
 - When the owner marks someone as **came**, the goer gets one email (if they gave an email): "Would you come back at full price?" with **Yes** / **No** buttons, and an optional "why?" box on the ticket page.
@@ -30,6 +31,7 @@
 - When a class is full, the class page offers "Join the waitlist" (first name, phone, email; email required because messages are email only).
 - When someone cancels, the first person on the waitlist who hasn't been told yet gets an email "A seat opened"; the seat is **not held**: the first to book gets it (simple, stated in the email).
 - One waitlist entry per phone per class; people already booked can't join; full classes only.
+- **Source:** HYPOTHESIS when added; supported on 29 Nov by G7, who was confused when a class went full (backlog B3, `user-feedback.md` §6).
 
 ## Out of scope
 SMS, held seats for the waitlist, owner-editable messages, team roles beyond "listed or not".
