@@ -1,6 +1,6 @@
 # Brief: task group 3 · Attendance and summary
 
-**Spec:** `specs/2026-11-27-attendance-and-summary/` (R7, R8) · **Written:** 27 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** _name_ (fill in)
+**Spec:** `specs/2026-11-27-attendance-and-summary/` (R7, R8) · **Written:** 27 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** Mariana Serrano, Yacine Bakkoury
 **Depends on:** task group 2 passing.
 
 ## Goal
