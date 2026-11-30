@@ -1,6 +1,6 @@
 # Brief: task group 4 · Open-seats map
 
-**Spec:** `specs/2026-11-28-open-seats-map/` (R9) · **Written:** 28 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** _name_ (fill in)
+**Spec:** `specs/2026-11-28-open-seats-map/` (R9) · **Written:** 28 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** Yassin Hamed
 **Depends on:** task groups 1–3 passing.
 
 ## Goal
