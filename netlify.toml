@@ -1,11 +1,12 @@
 # Netlify hosting for the Daba prototype (see specs/tech-stack.md, Hosting).
 # Serves prototype/web/ as the site root, so links read <site>.netlify.app/owner
 # instead of marianaserranoc.github.io/Rapid_prototyping/prototype/web/owner.html.
-# Plain static files: no build step. GitHub Pages keeps working as a backup.
+# Plain static files. The only build step writes version.json with the commit Netlify
+# deployed, so every page footer shows which commit is live. GitHub Pages stays as a backup.
 
 [build]
   publish = "prototype/web"
-  command = ""
+  command = '''printf '{"commit":"%s"}' "$COMMIT_REF" > prototype/web/version.json'''
 
 # Clean short links (the pages keep linking to *.html internally; both work).
 [[redirects]]
