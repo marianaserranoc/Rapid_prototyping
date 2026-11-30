@@ -17,3 +17,5 @@ Reference week (`ground-truth/reference-data.sql`, week of 16 Nov 2026, studio X
 | U4 | Pilot owner reads the report | Explains "Daba fee" and "you keep" without help |
 | U6 | Ask: "Would you pay Daba's fee for a no-show or a late cancellation, when the person didn't pay you?" | Record answers; if most say no, charge only people who came |
 | U5 | Ask: "Would you pay this per new person who came?" at two rates (e.g. 10% and 15%) | At least 2 of 3 pilot owners say yes at one rate; record their exact words |
+
+**Results (Round 2, 29 Nov, Owners D and E; `evidence-log/user-feedback.md` §6):** U4 **passed** (both read "Daba fee" and "you keep" alone). U5 **passed at 15%** (2 of 3 pilot owners accepted it; the second rate was not asked). U6 **open**: Owner D would not pay a fee for a no-show while goers pay at the studio.
