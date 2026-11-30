@@ -9,6 +9,7 @@
 - Card fields are checked on the phone only (Luhn, future expiry, 3–4 digit CVC). **They are never sent to the server or stored**, and are cleared after booking.
 - The booking records only the choice (`studio` or `card_demo`). Ticket, My bookings and the owner's attendance list show it ("paid by card (demo)").
 - The owner's report shows revenue as price × people who came, with a note that card payments are a demo.
+- **Source:** DECISION (`decision-log.md`, 28 Nov): show the intended flow without real money. HYPOTHESIS that goers would prepay; Stripe doesn't serve Moroccan merchants.
 
 ## Out of scope
 Real charges, refunds, deposits, payouts to studios, invoices.
