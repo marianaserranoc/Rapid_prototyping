@@ -1,4 +1,4 @@
-# Tech Stack — version 0.4 (28 Nov 2026, evening)
+# Tech Stack — version 0.5 (30 Nov 2026)
 
 *Evidence backs each need; the team chooses each tool. Not knowing yet is a decision to record, not hide.*
 
@@ -12,11 +12,14 @@
 | Build tool for the First Working Skeleton | Plain HTML/JS pages + SQL functions, written with a coding agent (Claude) from the specs | Smallest stack the team can read line by line and defend; every rule lives in one SQL file that the ground-truth set tests directly. Lovable/Bolt rejected: harder to show a spec trail and to test the no-overbooking rule | **Decided** (27 Nov) |
 | Data storage | Supabase (Postgres), free tier. Schema and every rule in `prototype/supabase/schema.sql` | Course default; row locks make R5 (no overbooking) provable (GT-B03); Row Level Security blocks direct table access | **Decided** (27 Nov) |
 | Hosting | GitHub Pages, same as `booking-test/` | Free, already used for the A/B test page, deploys from the repo | **Decided** (27 Nov) |
-| Map (R9) | Leaflet 1.9 (bundled in `web/vendor/leaflet/`) with CARTO Voyager tiles from OpenStreetMap data; attribution shown | Free, no API key, no account; enough for a pilot. Google Maps rejected: needs a billing account and a key | **Decided** (28 Nov). Check CARTO's free-use terms before any public launch |
+| Map (R9) | Leaflet 1.9 (bundled in `web/vendor/leaflet/`) with **OpenStreetMap** tiles by default; CARTO tiles only if a free key is put in `web/config.js` (`cartoKey`); attribution shown | Free, no account. Changed 29 Nov: CARTO started requiring an API key and showed "API KEY REQUIRED" on every map. Google Maps rejected: needs a billing account | **Decided** (29 Nov) |
 | Payments | Real: pay at the studio. Plus a **demo** card step, labelled on screen, that records only the choice and never sends card data (R10) | Stripe doesn't support Moroccan merchants; the Moroccan gateway (CMI) needs a bank merchant contract; money adds legal and trust risk | **Decided** (28 Nov). Next decision: CMI direct vs. a local aggregator, if pilot owners want prepayment |
 | Excel import | Own reader in the browser (`web/xlsx-lite.js`, built-in unzip) + downloadable template | The usual `xlsx` 0.18.5 npm package has known vulnerabilities (prototype pollution, ReDoS); the fixed version isn't on npm | **Decided** (28 Nov) |
 | Accounts | Supabase Auth, email + password, email confirmation and password reset. Owners: required, plus the invite code to create a studio. Goers: optional | Built into Supabase, free; no extra service to secure | **Decided** (v3). PIN retired. Phone/SMS login rejected: per-message SMS cost |
-| Automatic confirmations | Edge Function `notify` (Deno, no libraries) triggered by a Database Webhook on `booking`; email via **Brevo** API; WhatsApp via **Meta WhatsApp Cloud API**; every attempt in `notification_log` | Server-side so it can't be skipped or faked by the page; Brevo free tier (300 emails/day) needs no domain; Meta has a free test number | **Decided** (v3). Limits below |
+| Automatic emails | Edge Function `notify` (Deno, no libraries) triggered by a Database Webhook on `booking`: booking and cancellation (goer + studio), thank-you + feedback + next classes when marked as came (R21, R22), "a seat opened" for the waitlist (R24). Every attempt logged in `notification_log`. Email via **Brevo** API (free, 300/day). WhatsApp only through the goer's own tap (`wa.me`); the Meta Cloud API path stays optional and unset | Server-side so no key reaches a browser; logged so the team can check delivery | **Decided** (28–29 Nov) |
+| Scheduled emails | Supabase Cron (pg_cron + pg_net) calls `notify` every 15 min with the webhook secret from Vault (`prototype/supabase/cron.sql`): "who came?" to the owner ~1 h after class (R19) | Owner D forgets to mark attendance (Round 2); without it every pilot number stays at 0 | **Decided** (29 Nov); runs once `cron.sql` is set up |
+| Email sender | Currently a `@student.ie.edu` address verified in Brevo | Fastest to set up | **To change:** IE's Outlook soft-bounces it (fails DMARC; 29 Nov) and one tester got it in spam (Round 2). **TBD:** a domain we own, authenticated (DKIM/DMARC) in Brevo |
+| SMS | None | Brevo SMS needs paid credits (~2 SMS per message because of the ticket link) and a sender ID registered for Morocco | **Decided: not used** (29 Nov, cost) |
 | Auth emails (sign-up, reset) | Supabase Auth through Brevo SMTP | Supabase's built-in sender only reaches the project's own team | **Decided** |
 | Location | Goer "near me": browser geolocation, used on the phone only, never sent. Owner: tap/drag a pin or use device location; stored as lat/lng | Sort by distance without collecting location data | **Decided** |
 | Confirmation | Instant on-screen confirmation + one tap to send it to the goer's own WhatsApp (pre-filled `wa.me` message with time, address, cancellation rule and cancel link) | Certainty of a place is a named barrier: G2 and G4 both gave up when a DM went unanswered | **Decided. Disclosed limit:** the message is goer-initiated, not sent automatically. Automatic sending needs a WhatsApp Business API provider (e.g. Twilio) and a verified sender: next step if the pilot shows people miss confirmations |
@@ -28,10 +31,10 @@
 | Step | Who does it | Why |
 |---|---|---|
 | Releasing seats, setting price and seat limit | **Owner (person)** | Owner control is a condition of adoption (Owners B, C, D, E) |
-| Showing the offer only to new clients | **Code (rule)** | Must be exact: a regular seeing the offer turns it into a visible discount (Owners C, D, E) |
+| Showing the offer only to new clients | **Dropped 28 Nov** (anyone can book, team decision against Owners C, D, E) | Was a code rule; see `decision-log.md` |
 | Booking, seat count, confirmation | **Code (rule)** | Must never double-book or guess; deterministic and testable |
 | Marking attendance | **Owner or studio staff (person)** | Only the studio knows who walked in |
-| New vs. regular report | **Code (rule)** | A count, not a judgement |
+| First visits / came back in the report | **Code (rule)** | A count, not a judgement (R22) |
 | Drafting outreach and reminder messages | **AI, reviewed by a person** | Saves team time; a person approves every message before sending |
 | Summarising interview notes and open feedback | **AI, verified against the notes** | Logged in `ai-usage-log.md` |
 | Rehearsing persona reactions | **AI (Persona Agent)** | Rehearsal only, never evidence (`agents/persona-agent.md`) |
@@ -41,13 +44,14 @@
 ## Security controls (rubric: no secrets, bounded permissions, untrusted input handled)
 | Control | How | Proof |
 |---|---|---|
-| No direct table access | RLS on all seven tables, no policies; anon can execute 5 public functions, signed-in accounts 15 more; 2 message functions are server-only | GT-B08 (anon `select` on `booking` is denied); mutation M3 in `prototype/tests/mutation-checks.md` |
+| No direct table access | RLS on all eight tables, no policies; anon can execute 7 public functions, signed-in accounts 16 more; 6 functions are server-only (messages, waitlist, reminders) | GT-B08 (anon `select` on `booking` is denied), GT-P08 (server-only functions refused from the web); mutation M3 in `prototype/tests/mutation-checks.md` |
 | Rules enforced on the server, not the page | Seat count, price, import validation and payment values live in SQL, not JS | GT-B02, GT-F03, GT-G02 |
 | No card data | Card fields have no name, are checked on the phone and cleared; the booking stores only `studio` / `card_demo` | GT-G03; browser run checks the request body |
-| Strangers can't create studios | Invite code checked inside `owner_signup` | GT-E02; mutation M7 |
+| Strangers can't create studios | Invite code (stored hashed) checked inside `create_studio` | GT-E02; mutation M7 |
 | No overbooking under concurrency | `select … for update` on the class row | GT-B03, 20 concurrent runs; mutation M1 |
 | Owner actions need the owner's account | Every owner function checks `auth.uid()` = `studio.owner_id`; not callable at all without signing in | GT-A01b, C06, D09, E03, E06, F07; mutations M10, M11 |
 | Goers see only their own bookings | `my_bookings()` filters on `auth.uid()`; tickets by private token | GT-H02; mutation M12 |
+| Team dashboard only for the team | `pilot_metrics()` answers only for emails listed in `team_member` | GT-P10 |
 | Message function can't be abused | Requires the webhook secret header; secrets only in Supabase; reads data through server-only functions | GT-N01, GT-H06 |
 | Untrusted input | Phone normalised and length-checked; names trimmed; seats 1–50; price 1–5,000; location inside Morocco; import rows validated one by one; max 200 rows; page output escaped (`esc()`) | GT-B05, GT-E05, GT-F05, GT-F06 |
 | Data minimisation | First name + phone only; public functions never return them; owner sees first name + last 3 digits | GT-B08 |
@@ -58,14 +62,14 @@
 |---|---|
 | **Run (deploy)** | 1. Supabase → new project → SQL editor → run `prototype/supabase/schema.sql`. 2. Set the owner invite code (SQL in `prototype/README.md`; never commit it). 3. Put the project URL and publishable key in `prototype/web/config.js`. 4. Push; GitHub Pages serves `prototype/web/`. 5. Owners sign up themselves at `owner.html`. |
 | **Run (local, no Supabase)** | `cd prototype && npm install`, then `npm test` (ground truth) and `node tests/dev-server.mjs` + `python3 tests/e2e_demo.py` (browser run). Needs a local Postgres. |
-| **Undo** | Run `prototype/supabase/undo.sql` (drops all Daba tables and functions); revert `config.js`. The A/B test page in `booking-test/` is unaffected. |
+| **Undo** | Run `prototype/supabase/undo.sql` (drops all Daba tables and functions); stop the scheduler with `select cron.unschedule('daba-tick');`; revert `config.js`. The A/B test page in `booking-test/` is unaffected. |
 | **Backup demo** | `prototype/demo/` screenshots of the full story from `tests/e2e_demo.py`; record a screen video before the defence. |
 
 ## Known limits (stated, not hidden)
 - **Ramadan:** Morocco moves to UTC+0. Times are saved and shown at UTC+1; during Ramadan the owner must enter times one hour later, or we add a timezone switch.
-- **PIN brute force:** no rate limit yet. Acceptable for a 2–3 studio pilot with 6+ digit PINs; add a lockout before more studios.
-- **Confirmation is goer-initiated on WhatsApp** (see table above).
-- **No automated return-visit tracking** across weeks (roadmap Phase 4).
+- **Shared invite code:** one code for all pilot studios; rotate it after the pilot. Owner sign-in is email + password (Supabase Auth); the studio PIN was removed on 28 Nov.
+- **WhatsApp is goer-initiated only;** automatic messages are email.
+- **Return visits are matched by phone number** within a studio (R22); a person who changes number counts as new.
 - **Anyone can book (28 Nov):** the newcomers-only rule was removed by team decision, against Owners C, D, E (`decision-log.md`).
 - **Card payment is a demo:** no money moves.
 - **Invite code is shared:** anyone with it and an account can create a studio (max 3 per account); rotate it after the pilot.
@@ -80,3 +84,6 @@
 - No secret keys, database passwords, PINs or phone numbers in Git. The Supabase publishable (anon) key is the one exception: it is public by design and grants nothing beyond the 11 functions.
 - Commit small, with a message saying which requirement it serves.
 - Every phase ends with the checks in that feature's `validation.md` passing.
+
+- **Email deliverability:** emails from the current `@student.ie.edu` sender soft-bounce at IE's Outlook and can land in spam (Round 2). Use Gmail inboxes for demos until we send from our own domain.
+- **Daba fee is shown, not charged,** and under review after Round 2 (Owners D and E object).
