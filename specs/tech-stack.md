@@ -1,4 +1,4 @@
-# Tech Stack — version 0.5 (30 Nov 2026)
+# Tech Stack — version 0.6 (1 Dec 2026)
 
 *Evidence backs each need; the team chooses each tool. Not knowing yet is a decision to record, not hide.*
 
@@ -15,7 +15,7 @@
 | Map (R9) | Leaflet 1.9 (bundled in `web/vendor/leaflet/`) with **OpenStreetMap** tiles by default; CARTO tiles only if a free key is put in `web/config.js` (`cartoKey`); attribution shown | Free, no account. Changed 29 Nov: CARTO started requiring an API key and showed "API KEY REQUIRED" on every map. Google Maps rejected: needs a billing account | **Decided** (29 Nov) |
 | Payments | Real: pay at the studio. Plus a **demo** card step, labelled on screen, that records only the choice and never sends card data (R10) | Stripe doesn't support Moroccan merchants; the Moroccan gateway (CMI) needs a bank merchant contract; money adds legal and trust risk | **Decided** (28 Nov). Next decision: CMI direct vs. a local aggregator, if pilot owners want prepayment |
 | Excel import | Own reader in the browser (`web/xlsx-lite.js`, built-in unzip) + downloadable template | The usual `xlsx` 0.18.5 npm package has known vulnerabilities (prototype pollution, ReDoS); the fixed version isn't on npm | **Decided** (28 Nov) |
-| Accounts | Supabase Auth, email + password, email confirmation and password reset. Owners: required, plus the invite code to create a studio. Goers: optional | Built into Supabase, free; no extra service to secure | **Decided** (v3). PIN retired. Phone/SMS login rejected: per-message SMS cost |
+| Accounts | Supabase Auth, email + password, email confirmation and password reset. Owners: required, plus the invite code to create a studio. Goers: optional | Built into Supabase, free; no extra service to secure | **Decided** (v3). PIN retired. Phone/SMS login rejected: per-message SMS cost. **Planned (1 Dec, not built):** after 2–3 guest bookings a goer needs an account |
 | Automatic emails | Edge Function `notify` (Deno, no libraries) triggered by a Database Webhook on `booking`: booking and cancellation (goer + studio), thank-you + feedback + next classes when marked as came (R21, R22), "a seat opened" for the waitlist (R24). Every attempt logged in `notification_log`. Email via **Brevo** API (free, 300/day). WhatsApp only through the goer's own tap (`wa.me`); the Meta Cloud API path stays optional and unset | Server-side so no key reaches a browser; logged so the team can check delivery | **Decided** (28–29 Nov) |
 | Scheduled emails | Supabase Cron (pg_cron + pg_net) calls `notify` every 15 min with the webhook secret from Vault (`prototype/supabase/cron.sql`): "who came?" to the owner ~1 h after class (R19) | Owner D forgets to mark attendance (Round 2); without it every pilot number stays at 0 | **Decided** (29 Nov); runs once `cron.sql` is set up |
 | Email sender | Currently a `@student.ie.edu` address verified in Brevo | Fastest to set up | **To change:** IE's Outlook soft-bounces it (fails DMARC; 29 Nov) and one tester got it in spam (Round 2). **TBD:** a domain we own, authenticated (DKIM/DMARC) in Brevo |
@@ -73,6 +73,8 @@
 - **WhatsApp is goer-initiated only;** automatic messages are email.
 - **Return visits are matched by phone number** within a studio (R22); a person who changes number counts as new.
 - **Anyone can book (28 Nov):** the newcomers-only rule was removed by team decision, against Owners C, D, E (`decision-log.md`).
+- **Guest bookings are unlimited for now:** the planned limit (an account after 2–3 guest bookings, `decision-log.md` 1 Dec) is not built, so a guest can also give any email address for the confirmation.
+- **Attendance can be marked before a class starts** (backlog B1): the server doesn't check the start time yet, so a "came" marked early also sends the thank-you email early.
 - **Card payment is a demo:** no money moves.
 - **Invite code is shared:** anyone with it and an account can create a studio (max 3 per account); rotate it after the pilot.
 - **WhatsApp test number:** Meta's free test number only messages up to 5 phone numbers registered in Meta, using the `hello_world` template unless a custom template is approved. The temporary access token expires after 24 h; a permanent token needs a Meta Business system user.
@@ -83,9 +85,9 @@
 
 ## Run rules
 - One repository; specs in `specs/` are the source of truth for what gets built.
-- No secret keys, database passwords, PINs or phone numbers in Git. The Supabase publishable (anon) key is the one exception: it is public by design and grants nothing beyond the 11 functions.
+- No secret keys, database passwords, PINs or phone numbers in Git. The Supabase publishable (anon) key is the one exception: it is public by design and grants nothing beyond the 7 public functions (23 for signed-in accounts).
 - Commit small, with a message saying which requirement it serves.
 - Every phase ends with the checks in that feature's `validation.md` passing.
 
 - **Email deliverability:** emails from the current `@student.ie.edu` sender soft-bounce at IE's Outlook and can land in spam (Round 2). Use Gmail inboxes for demos until we send from our own domain.
-- **Daba fee is shown, not charged,** and accepted by both pilot owners in Round 2 (points to settle: no-shows, regulars).
+- **Daba fee is shown, not charged,** and validated with both pilot owners in Round 2: 15% accepted (points to settle: no-shows, regulars).
