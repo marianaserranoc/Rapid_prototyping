@@ -1,5 +1,7 @@
 # Test Brief — reservation A/B test and interviews
 
+> **Historical (Oct 2026).** Written for the 11–12 Oct test, when the idea was "new clients only". Since 28 Nov anyone can book (`specs/decision-log.md`).
+
 *Use this to brief teammates, or paste it into an AI assistant. Every number under "Scenarios" is a planned reading of a possible outcome, written before the test. The real result is in §2 "What happened".*
 
 ---
