@@ -1,5 +1,7 @@
 # Opportunity — version 0.2
 
+> **Update 1 Dec 2026:** since 28 Nov **anyone can book**; the newcomers-only rule and member list were dropped by team decision (`specs/decision-log.md`), against the condition Owners C, D and E had set. The "new vs regular" idea lives on as the **first visits / came back** report (R22). The 15% Daba fee was validated with Owners D and E on 29 Nov. The text below is the 12 Oct version, kept as written.
+
 *Successor to `opportunity.md` after the market research and ERRC review (Session 11); evidence updated 12 Oct 2026 with the A/B result, Owners D and E, goers G4 and G5, and with the card-trial row removed after sprint feedback. Business idea, pain point, user, need, insight and How Might We are unchanged. New: alternatives, strongest alternative, competitive factors, value innovation hypothesis and updated evidence gaps.*
 
 ## Business idea
