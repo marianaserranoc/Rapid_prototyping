@@ -1,5 +1,7 @@
 # Blue Ocean — where Daba stops competing
 
+> **Update 1 Dec 2026:** since 28 Nov **anyone can book**; the newcomers-only rule and member list were dropped by team decision (`specs/decision-log.md`), against the condition Owners C, D and E had set. The "new vs regular" idea lives on as the **first visits / came back** report (R22). The 15% Daba fee was validated with Owners D and E on 29 Nov. The text below is the 12 Oct version, kept as written.
+
 **Purpose:** pull the blue-ocean thinking into one page. The detail lives in `ERRC.md` (the four actions), `market-alternatives.md` (alternatives, factors, value curve) and `opportunity-v02.md`. This file answers the question the course keeps asking: *with AI, anyone can build a similar app, so how are you creating your own blue ocean?*
 **Status:** a value innovation **hypothesis**, partly supported by evidence. Not a validated blue ocean.
 
@@ -23,7 +25,7 @@ Every alternative competes on the same factor: **price**.
 | **Eliminate** | Discounting. Always the studio's normal price | **Evidence-supported:** Owners A–E (5 of 5) reject discounting; 16 of 25 newcomers reserved at full price. Against: proxy F's studio discounts; proxy G6 says full price stops her |
 | **Reduce** | First-visit commitment, from a pack or membership to one class | **Evidence-supported at reservation level:** A/B test +36 pp (p = 0.011); G1, G4, G5, G8 avoid packs |
 | **Raise** | Booking certainty: confirmed within minutes | **Plausible:** G2 and G4 gave up after slow DMs; not tested |
-| **Create** | Owner-chosen seats, **for newcomers only**, plus a new-vs-regular report | **Plausible:** 4 of 5 owners (B–E) set exactly these conditions; the mechanism is untested |
+| **Create** | Owner-chosen seats, **for newcomers only** *(since 28 Nov: for anyone)*, plus a new-vs-regular report *(now: first visits and came back)* | **Plausible:** 4 of 5 owners (B–E) set exactly these conditions; the mechanism is untested |
 
 **Strategy canvas:** `market-alternatives.md`, "Current value curve". Daba scores **low on price on purpose** and high on low commitment, certainty, price integrity, owner control and knowing who's new. No alternative has that shape.
 
