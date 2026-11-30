@@ -16,7 +16,7 @@
 //   WEBHOOK_SECRET     any long random text, same value as the webhook header
 //   BREVO_API_KEY      Brevo → SMTP & API → API Keys
 //   SENDER_EMAIL       a verified sender in Brevo (e.g. your Gmail)
-//   APP_URL            https://marianaserranoc.github.io/Rapid_prototyping/prototype/web
+//   APP_URL            https://<your-site>.netlify.app  (or the GitHub Pages backup URL)
 //   WHATSAPP_TOKEN, WHATSAPP_PHONE_ID   (optional) Meta WhatsApp Cloud API
 //   WHATSAPP_TEMPLATE  (optional) approved template name; default "hello_world"
 //   WHATSAPP_LANG      (optional) template language code; default "en_US"

@@ -1,0 +1,41 @@
+# Netlify hosting for the Daba prototype (see specs/tech-stack.md, Hosting).
+# Serves prototype/web/ as the site root, so links read <site>.netlify.app/owner
+# instead of marianaserranoc.github.io/Rapid_prototyping/prototype/web/owner.html.
+# Plain static files: no build step. GitHub Pages keeps working as a backup.
+
+[build]
+  publish = "prototype/web"
+  command = ""
+
+# Clean short links (the pages keep linking to *.html internally; both work).
+[[redirects]]
+  from = "/owner"
+  to = "/owner.html"
+  status = 200
+
+[[redirects]]
+  from = "/class"
+  to = "/class.html"
+  status = 200
+
+[[redirects]]
+  from = "/bookings"
+  to = "/bookings.html"
+  status = 200
+
+[[redirects]]
+  from = "/profile"
+  to = "/profile.html"
+  status = 200
+
+[[redirects]]
+  from = "/team"
+  to = "/team.html"
+  status = 200
+
+# Basic hardening; no secrets live in these files (only the publishable key in config.js).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

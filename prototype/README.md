@@ -64,16 +64,16 @@ prototype/
 2. Owner invite code (choose your own, never commit it):
    `insert into app_setting values ('owner_invite', extensions.crypt('YOUR-CODE', extensions.gen_salt('bf'))) on conflict (key) do update set value_hash = excluded.value_hash;`
 3. Optional demo map: run `supabase/demo-seed.sql` (replace `DEMO-PIN`); remove with `demo-unseed.sql`.
-4. Project URL + publishable key in `web/config.js` (never the secret key). GitHub → Settings → Pages → `main` / root.
+4. Project URL + publishable key in `web/config.js` (never the secret key). Hosting: netlify.com → *Add new project → Import from GitHub* → this repo → Deploy (settings come from `netlify.toml`; nothing to fill in). GitHub Pages (`main` / root) stays as a backup. Below, `SITE` = your Netlify address, e.g. `https://daba.netlify.app`.
 
 ### B. Accounts (Supabase Auth)
-1. **Authentication → URL Configuration**: Site URL `https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/`; Redirect URLs: add `https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/**`.
+1. **Authentication → URL Configuration**: Site URL `SITE/`; Redirect URLs: add `SITE/**` (and `https://marianaserranoc.github.io/Rapid_prototyping/prototype/web/**` if you keep the backup).
 2. **Authentication → Emails → SMTP Settings** → enable custom SMTP: host `smtp-relay.brevo.com`, port `587`, username = Brevo SMTP login, password = Brevo SMTP key, sender = your verified Brevo sender, name `Daba`. (Without this, Supabase only emails the project's own team.)
 3. **Authentication → Sign In / Providers → Email**: keep *Confirm email* on; minimum password length 8.
 
 ### C. Automatic confirmations (Edge Function + webhook)
 1. **Edge Functions → Deploy a new function → Via Editor** → name `notify` → paste `supabase/functions/notify/index.ts` → Deploy. In the function's **Settings**, turn **Verify JWT / Enforce JWT verification OFF** (the webhook secret protects it).
-2. **Edge Functions → Secrets** → add: `WEBHOOK_SECRET` (any long random text), `BREVO_API_KEY`, `SENDER_EMAIL` (verified in Brevo), `APP_URL` = `https://marianaserranoc.github.io/Rapid_prototyping/prototype/web`.
+2. **Edge Functions → Secrets** → add: `WEBHOOK_SECRET` (any long random text), `BREVO_API_KEY`, `SENDER_EMAIL` (verified in Brevo), `APP_URL` = `SITE` (no trailing slash; used for the links inside emails).
 3. **Database → Webhooks** (enable if asked) → *Create a new hook*: name `booking_notify`, table `booking`, events **Insert** and **Update**, type **HTTP Request**, method **POST**, URL `https://xbatdsrcvqoutxnllxvf.supabase.co/functions/v1/notify`, headers `Content-Type: application/json` and `x-webhook-secret: <same WEBHOOK_SECRET>`.
 4. Test: book a class on the live site with your email → check your inbox (and spam). In SQL: `select * from notification_log order by id desc limit 10;`
 
