@@ -1,6 +1,6 @@
 # Brief: task group 1 · Seat release and member list
 
-**Spec:** `specs/2026-11-27-seat-release-and-member-list/` (R1, R2) · **Written:** 27 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** _name_ (fill in)
+**Spec:** `specs/2026-11-27-seat-release-and-member-list/` (R1, R2) · **Written:** 27 Nov 2026 · **Lead agent:** Claude (Opus 5.5) · **Human reviewer:** Mariana Serrano
 
 ## Goal
 An owner releases seats for one class at her own price and can withdraw unbooked seats; a member's phone number is refused the offer while a new number gets through.
