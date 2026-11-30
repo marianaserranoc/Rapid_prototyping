@@ -1,7 +1,7 @@
 # Pivot Log — how evidence changed our decisions
 
 **Purpose:** one place showing the loop the course asks for: test → feedback → decision → pivot. Every row names the evidence that caused the change.
-**Updated:** 12 Oct 2026 (A/B result, sprint feedback, 4 new real interviews).
+**Updated:** 1 Dec 2026 (rows 16–20: build and Round 2 decisions). Previous update: 12 Oct 2026 (A/B result, sprint feedback, 4 new real interviews).
 
 ---
 
@@ -22,8 +22,13 @@
 | 11 | The goer job has one trigger: an unexpected free window | G5 has been postponing a **friend's invitation** to reformer for months: a different way into the same job | JTBD now has two circumstances: free window (G1, G2, G4) and friend's invitation (G5); friend-referral added as a Phase 2 channel | Real goer interview (G5) |
 | 12 | Owners want more bookings | Owner D: a one-off visitor has "little value"; a newcomer who becomes a regular does. C, D and E all want to see who is new | Owner-facing metric is **newcomers who return**, not bookings; new-vs-regular tracking is core to Phase 1 | Real owner interviews (C, D, E) |
 | 13 | Regret-aversion is the riskiest assumption | A/B test: 16/25 no-pack vs. 7/25 3-class pack, +36 pp, p = 0.011 | **Continue.** 1.1 supported at reservation level; riskiest assumption moves to 1.2 (trial goers return at full price) | Real behaviour, 50 class-goers (`ab-test-results.md`) |
-| 10 | Owners would judge us on the offer alone | NOVA's founder: studios had seen similar ideas fail and only trusted NOVA because a co-founder is an instructor and the team was committed | Owner outreach will include a respected instructor or studio insider; team credibility added as a candidate assumption | Expert interview (`interview-nova-founder.md`) |
-| 11 | Any prepayment is the barrier for goers | NOVA's subscription failed, but credit packages sold | We now distinguish recurring commitment (subscription) from a one-off pack; the Arm B result is read with this in mind | Expert interview (`interview-nova-founder.md`) |
+| 14 | Owners would judge us on the offer alone | NOVA's founder: studios had seen similar ideas fail and only trusted NOVA because a co-founder is an instructor and the team was committed | Owner outreach will include a respected instructor or studio insider; team credibility added as a candidate assumption | Expert interview (`interview-nova-founder.md`) |
+| 15 | Any prepayment is the barrier for goers | NOVA's subscription failed, but credit packages sold | We now distinguish recurring commitment (subscription) from a one-off pack; the Arm B result is read with this in mind | Expert interview (`interview-nova-founder.md`) |
+| 16 | Only first-time visitors should be able to book (pivot 4) | A member list is work owners must keep up (Owner G found typing every number "annoying", 27 Nov), and refusing regulars felt awkward (G9, 27 Nov) | **Anyone can book** (28 Nov, confirmed 1 Dec); the owner report shows first visits and who came back instead (R22). Goes against Owners C, D and E's original condition | Round 2 observations + team decision (`decision-log.md`) |
+| 17 | Owners mainly want more bookings | Owner D, Round 2 (27 Nov): "I see how many new people came, but I'd like to see how many of them come back." | "Came back" added to the report and the team dashboard; it is the pilot's main metric | Real owner, Round 2 (`user-feedback.md` §6) |
+| 18 | The revenue model is undecided | Owners D and E read a 15% fee on their own report and accepted it (29 Nov) | **15% of every Daba booking**, shown not charged in the pilot; open points: no-shows (D), regulars (E) | Real owners, Round 2 |
+| 19 | SMS confirmations | Brevo SMS needs paid credits and a Moroccan sender ID | Email only; WhatsApp through the goer's own tap | Cost (`decision-log.md`, 29 Nov) |
+| 20 | Guests can book without limit | Returning goers can't be recognised reliably by phone alone, and unlimited guest bookings can be abused | After 2–3 guest bookings an account is required (**planned, not built**) | Team decision, 1 Dec (`decision-log.md`) |
 
 ---
 
@@ -37,7 +42,7 @@
 | 4. Why don't studios just sell cheaper single classes? | It looks like a discount; regulars notice and want the same deal | Owners A–E |
 | 5. Why is that a dead end today? | There's no way to sell a full-price single seat to newcomers only without regulars seeing it | **Root cause** |
 
-The root cause is what the product addresses (`ERRC.md`, Create move). Steps 2 and 3 are the parts the reservation test checked: removing the pack lifted reservations by 36 pp (`ab-test-results.md`).
+The root cause is what the product addresses (`ERRC.md`, Create move). *Since 28 Nov the answer is no longer a newcomers-only seat but a full-price seat open to anyone, with the owner seeing first visits and who came back (pivot 16).* Steps 2 and 3 are the parts the reservation test checked: removing the pack lifted reservations by 36 pp (`ab-test-results.md`).
 
 ---
 
