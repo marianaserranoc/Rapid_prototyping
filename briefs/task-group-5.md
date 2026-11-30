@@ -14,7 +14,7 @@ Owners can onboard themselves and load a week of classes from Excel in minutes; 
 Retire member cases (GT-A04–A11, B09, D10); add GT-B10, GT-D08 (v2), GT-D10 (category), GT-E01–E06, GT-F01–F07, GT-G01–G04; run, see them fail, build.
 
 ## Done when
-- [ ] 45/45; mutation checks M6–M9 and M1 rerun caught
+- [ ] 45/45 at the time (68/68 now, `prototype/scores.md`); mutation checks M6–M9 and M1 rerun caught
 - [ ] Browser run (`tests/e2e_demo.py`) passes the full story, including "no card digits in the request"
 - [ ] Decision to drop the newcomers rule written in `decision-log.md`, with the owner evidence it goes against
 
