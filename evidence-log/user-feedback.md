@@ -1,7 +1,7 @@
 # User Feedback — real-user evidence log
 
 **Purpose:** one place for every piece of feedback from real people, what it supports or weakens, and what it changed. Detailed notes stay in `personas/selected_personas/`.
-**Updated:** 12 Oct 2026 (sprint feedback applied; 4 new real interviews; A/B test results).
+**Updated:** 30 Nov 2026 (Round 2: real use of the prototype, 27–29 Nov, section 6). Previous update: 12 Oct 2026 (sprint feedback applied; 4 new real interviews; A/B test results).
 
 **Rules for this file**
 - Only real people. AI-simulated responses (`gym_owners.md`, `personas/hypothetical/ai-persona-*`) and illustrative examples (`oz-trials.md`, "Example-G3") are **not listed here**.
@@ -27,10 +27,17 @@
 | Owner D | Owner | Recorded interview (3 min 02 s), by Khaled | Not recorded | Not recorded | Good: runs weekday midday classes of 8 | `interviews/transcriptions/Khaled-gym-owner-interview.md` |
 | Owner E (K.) | Owner | Zoom interview, recorded (2 min 01 s), by Yassin | 12 Oct 2026 | Rabat | Good: independent yoga and mobility studio, ~16 classes a week, sets the schedule | `interviews/transcriptions/gym-owner-rabat-yassin-interview.md` |
 | Owner F | Instructor/owner side (a manager sets prices) | Recorded interview (3 min 38 s), by Mariana | Not recorded | Outside Morocco | **Proxy**: reformer studio, not the decision-maker | `interviews/transcriptions/mariana-interviews.md` |
+| Owner G | Owner (yoga/Pilates instructor) | Round 2: used the prototype on a video call, notes by Mariana | 27 Nov 2026 | Casablanca | Good: teaches yoga/Pilates; recruitment channel not recorded | Section 6 below |
+| G9 | Goer (Hyrox) | Round 2: used the prototype on a video call, notes by Mariana | 27 Nov 2026 | Casablanca | Partial: trains for Hyrox; tested as a studio regular | Section 6 below |
+| G10 | Goer | Round 2: used the live app on site, notes by Mariana | 28 Nov 2026 | Madrid | **Proxy** (outside Morocco) | Section 6 below |
+| G11 | Goer | Round 2: used the live app on video calls, notes by Mariana | 28 Nov 2026 | Casablanca | Not recorded | Section 6 below |
+| G12, G13 | Goers | Round 2: used the live app on a video call, notes by Mariana | 28 Nov 2026 | Rabat | Not recorded | Section 6 below |
 | A/B test (50 people, 25 per arm) | Goer | Two-version booking page, real WhatsApp reservations | 11–12 Oct 2026 | Casablanca and Rabat networks | Good: regular boutique class-goers | `ab-test-results.md`, `experiment-card.md` |
 | Expert: Aly Shourbagui | Founder of NOVA (Egypt), analogous platform | Interview | Not recorded | Egypt | Expert, not a target user: evidence on owner adoption and go-to-market | `interview-nova-founder.md` |
 
 **Removed as evidence (12 Oct, after sprint feedback):** "Example-G3" and the three card trials (P1–P3) in `oz-trials.md`. They were illustrative examples of the method, not conversations with real people, so they are kept only as examples and no longer counted anywhere. The code G3 is retired to avoid confusion.
+
+**Round 2 (27–29 Nov):** Owners D, E and G and goers G4, G6, G7 (returning from Round 1) and G9–G13 (new) used the prototype themselves on video calls or on site, with a team member taking notes (section 6). Owner D's city was recorded in Round 2 as Casablanca. G4 was listed in Rabat in Round 1 and reported in Casablanca in Round 2: _team to confirm_.
 
 **Unknowns kept visible:** dates and cities were not recorded for G1, G2, G5, G7 and Owners A–D, so we report them as unconfirmed rather than guess. G6 and Owner F are outside Morocco and are marked as proxies, because the rubric scores participant fit.
 
@@ -129,6 +136,10 @@
 | Owner outreach | The offer alone would convince owners | Involve a respected instructor or studio insider in outreach; address "why will this one last?" up front | NOVA founder |
 | Phase 2 acquisition | Not defined | Test friend-referral and influencer channels for goers | NOVA founder, G5 |
 | Evidence base | Card trials counted as pre-test signals | Card trials and Example-G3 relabelled as illustrative examples, not evidence | Sprint feedback (12 Oct) |
+| Owner login (Round 2) | PIN per studio | Real owner accounts (R11 v3) | Owners D and E, v1 session (27 Nov) |
+| Owner reminder (Round 2) | Attendance depends on the owner remembering | "Who came?" email ~1 h after class (R19) | Owner D: "I just forget to do it after class" (27 Nov) |
+| Return tracking (Round 2) | Report shows newcomers who came | Report shows **came back**; Attendance labels "came before" (R22) | Owner D: "I'd like to see how many of them come back" (27 Nov) |
+| Daba fee model (Round 2) | 15% shown on came, no-shows and late cancels | **Contested, not changed yet:** both owners object (no-shows; regulars) → options logged in section 6 | Owners D, E (29 Nov) |
 
 ---
 
@@ -158,10 +169,13 @@
 
 ---
 
-## 6. Round 2: real use of the skeleton (to run before 30 Nov 23:59)
-*Rubric: two testing rounds, at least 3 real people in one, with a retest. Round 1 = interviews + A/B reservation test (sections 1–4). Round 2 = real people using the built skeleton. Fill in only what actually happens; leave a row empty rather than estimate.*
+## 6. Round 2: real use of the prototype (27–29 Nov 2026)
+*Rubric: two testing rounds, at least 3 real people in one, with a retest. Round 1 = interviews + A/B reservation test (sections 1–4). Round 2 = real people using the prototype themselves (v1 skeleton on 27 Nov, v2 on 28 Nov, live v3 on 29 Nov), on video calls or on site, with a team member (Mariana) taking notes.*
+*Labels: **OBSERVED** = what the participant did while we watched; **STATED** = what they said. Pass marks are the ones in the plan below (from `validation.md`). Only what happened is written here; anything not tested is marked as a team decision.*
 
-### Plan
+**Who took part (11 people):** Owners D, E, G · goers G4, G6, G7, G9, G10, G11, G12, G13. G6, G7 and G10 are in Madrid (**proxies**, outside Morocco), like G6 and Owner F in Round 1.
+
+### Plan (written before Round 2)
 | Who | Task | Pass (from `validation.md`) |
 |---|---|---|
 | 1 owner (Owner D or E, or a studio contact) | Release seats for one real class on their phone, without help | Done in under 2 min; would do it again (T2, U1) |
@@ -170,11 +184,37 @@
 | 1 regular (member) | Try the link | Refused politely; did not feel insulted |
 
 ### Results
-| Date | Participant (code) | Task | What happened (OBSERVED / REPORTED) | Pass? | Change made |
+| Date | Participant (code) | Version · task | What happened (OBSERVED / STATED) | Pass? | Change made |
 |---|---|---|---|---|---|
-| | | | | | |
+| 27 Nov | Owner D (Casablanca), Owner E (Rabat) | v1 · log in with the PIN, release seats for one off-peak class at their own price | OBSERVED: both did it alone in **5–7 min**. STATED, D: "Clear for me to release seats, but I wonder how to keep regular members from seeing these." E: "PIN login is fine for now although I'd like more control over the seats later." | **Partly**: done alone, but slower than the 2-min target (T2) | PIN → real owner accounts (R11 v3, 28 Nov) |
+| 27 Nov | G4 (Casablanca as reported; Rabat in Round 1) | v1 · book one class from the shared link | OBSERVED: booked alone in **under 3 min**. STATED: "Much simpler to just book one class now, no packs or fuss." | **Partly**: booked and understood, slower than the 1-min target (T3) | None: single-class booking confirmed |
+| 27 Nov | Owner G (Casablanca) | v1 · add regulars to the member list | OBSERVED: added 6 regulars' numbers in ~2 min alone. STATED: "Easy to add them, but typing every number is annoying." | Yes | Member list later removed (team decision, 28 Nov, see `decision-log.md`) |
+| 27 Nov | G9 (Casablanca), listed as a regular | v1 · try to book a newcomer seat | OBSERVED: refused with "this class is for new clients"; felt a bit awkward, understood why. STATED: "Okay, I get it, but I'd rather just be told why in plain words." | **Partly**: refused correctly; felt awkward | None (rule dropped 28 Nov) |
+| 27 Nov | Owner D | v1 · mark who came, read the summary | OBSERVED: found the booking list first try; marked 6 bookings in ~1 min alone; read "newcomers who came" correctly without help; hesitated over "booked" vs "came" (asked whether a no-show still counts as a booking); **could mark a class that hadn't started yet**. STATED: "Marking is quick. I just forget to do it after class." / "I see how many new people came, but I'd like to see how many of them come back." | **Yes** (U3) | "Who came?" email (R19) and "came back" (R22), 29 Nov. Marking before the class starts: **found, not fixed** (backlog) |
+| 28 Nov | G10 (Madrid, proxy) | v2 · find a class on the map | OBSERVED: found the map alone; pin → class page in ~20 s; used "near me" and the list/map toggle; two overlapping pins in the centre, missed one studio at first. STATED: "The map is easier than scrolling, but I didn't see the second studio at first." | Yes | None yet (backlog: clustering) |
+| 28 Nov | G11 (Casablanca) | v2 · pay with the demo card | OBSERVED: chose the card, entered test details, reached the ticket. STATED: "I thought it was real until I saw the small label." | **Partly**: worked, but the demo label wasn't clear | None yet (backlog: bigger "demo" label) |
+| 28 Nov | Owner E (Rabat) | v2 · sign up with the invite code, place the studio pin, import the schedule from Excel | OBSERVED: signed up and placed the pin; the import rejected the whole file because one row had a wrong date format; after fixing that row, ~10 weekly classes appeared. STATED: "The upload is quick," | **Partly**: worked after a fix | None yet (backlog: skip only the bad row) |
+| 28 Nov | Owner E, G11 | v3 · accounts + confirmation emails (live app) | OBSERVED: Owner E logged in with her account instead of the PIN; G11 booked without an account and got the confirmation email; the studio got its email; for one tester the email went to **spam**. STATED, G11: "I got the message right away, but the email went to spam." | **Partly**: delivered, one in spam | None yet (backlog: sender domain). Confirmed 29 Nov: emails from a `@student.ie.edu` sender soft-bounce at IE's Outlook |
+| 28 Nov | G12, G13 (Rabat) | v2 · app structure (Explore, categories, My bookings, Profile) | OBSERVED: both found categories, then My bookings, alone; neither opened Profile until asked; one wanted past classes in My bookings. STATED: "I know where my ticket is, I'd just like to see the classes I already did." | Yes | None yet (backlog: past classes) |
+| 29 Nov | Owner D (Casablanca), Owner E (Rabat) | v3 · read the weekly report with the Daba fee (R17) on a sample class: 3 came, 1 no-show, 1 late cancel, 1 free cancel | OBSERVED: both found "Daba fee / you keep" alone and read "not charged during the pilot" correctly; D checked one booking and found 15% right; E asked why the free cancellation had no fee (the 3 h cutoff explained it). STATED, D: "15% is fine if the person actually comes. If they don't show up, I'm paying for nothing." E: "I'd rather pay per new person than a percentage of everyone, because my regulars were already coming." The team answered D that once online payment exists, the no-show goer pays, so the studio is still paid and Daba takes its fee from that. | **Fee read and understood: yes. Fee accepted: no** (both object, for different reasons) | None yet: options in the backlog; decision for the team (see `decision-log.md`) |
+| 29 Nov, after 21:00 | G6, G7 (Madrid, proxies; returning from Round 1) | v3 live app · book, cancel, last-seat race (two phones) | OBSERVED: G6 booked from the class link → ticket in ~90 s; the "Confirmed" banner was clear; hesitated on where to cancel; cancelled, the seat reappeared and the cancellation email arrived; the 3 h cutoff wasn't visible on the page. With one seat left, G6 and G7 tapped Book ~1 s apart: one got the ticket, the other "class is full" + the waitlist prompt; **no overbooking**. STATED, G6: "I like that it's confirmed right away, but I almost missed the cancel button." G7: "Fine that it said full, I just wish it told me the seat had just been taken." | **Yes**: no overbooking, cancel works. Slower than 1 min (T3) | None: confirmed it works (backlog: cancel button + cutoff, "seat just taken" wording) |
+
+**Not tested with users (team decisions):** dropping the newcomers-only rule and the member list (28 Nov), which goes against Owners C, D and E (`decision-log.md`); the six pilot features R19–R24 (29 Nov): R19 and R22 come from Owner D's comments above; R20, R21, R23 and R24 are team decisions to measure the Phase 2 pilot. None has been used by owners in a real week yet.
+
+### Found in testing, not in the code yet (backlog)
+| # | Found by | Problem | Planned change |
+|---|---|---|---|
+| B1 | Owner D, 27 Nov | Attendance can be marked before the class starts | Block "came" / "no-show" until the class has started |
+| B2 | G6, 29 Nov | Cancel button easy to miss; cutoff not shown | Move it up; show "free until 3 h before" next to it |
+| B3 | G7, 29 Nov | "Full" doesn't say why | "Someone just took the last seat" + waitlist |
+| B4 | G10, 28 Nov | Overlapping pins hide studios | Cluster pins or show a count |
+| B5 | G11, 28 Nov | Demo payment looks real | Bigger "demo, no real money" label |
+| B6 | Owner E, 28 Nov | One bad row rejects the whole Excel file | Import the good rows, list the bad ones |
+| B7 | G11, 28 Nov | Confirmation email in spam / soft bounce at IE | Sender on a domain we own, authenticated in Brevo |
+| B8 | G12/G13, 28 Nov | No past classes in My bookings | Show past classes |
+| B9 | Owners D, E, 29 Nov | Fee objections: no-shows (D), regulars (E) | Team to choose: fee on came only until goers prepay, or per first-time booker (Owner E's suggestion) |
 
 ### Retest after changes
 | Date | Change retested | Participant | Result |
 |---|---|---|---|
-| | | | |
+| _to run 30 Nov_ | R19 "who came?" email + R22 "came back" (from Owner D's two comments) | Owner D | _empty until it happens_ |
