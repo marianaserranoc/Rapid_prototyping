@@ -23,6 +23,13 @@
 
 Score after restoring the code: 51/51 database + 9/9 messages (v3, 28 Nov) (`prototype/scores.md`).
 
+## Failures found by the ground-truth set while building (not injected)
+| Date | Case that failed | What was wrong | Fix | Rerun |
+|---|---|---|---|---|
+| 29 Nov | GT-C10 (R17) | The first version decided whether a cancellation was "late" from the studio's **current** cutoff each time the report ran. When the case changed the cutoff from 3 h to 48 h, an earlier on-time cancellation turned into a charged late one | `booking.cancelled_late` is now set once, when the person cancels (`cancel_booking`), and the report reads it (`specs/2026-11-29-daba-fee/requirements.md`) | Whole set rerun: 56/56 (`prototype/scores.md`, 29 Nov 16:54 UTC) |
+
+*Runs made before a fix was committed are not in `scores.md`, which logs one run per committed version; this table records them.*
+
 ## Bugs found by the browser run (`tests/e2e_demo.py`)
 | Date | Bug | Fix | Verified by |
 |---|---|---|---|
@@ -31,3 +38,4 @@ Score after restoring the code: 51/51 database + 9/9 messages (v3, 28 Nov) (`pro
 | 28 Nov | Attendance tab used the class list from sign-in, so new bookings didn't appear | The tab reloads classes when opened (`owner.html`) | e2e step 7 |
 | 28 Nov | Import preview table squeezed the "Add a class" form; the error column was off-screen | Grid columns `minmax(0,1fr)`; "To fix" column moved next to the row number | Screenshot review |
 | 28 Nov | Two studios close together: the top map pin blocked taps on the one underneath | Pins rise on hover, and a tapped pin comes to the front (`map.html`) | Manual browser check |
+| 30 Nov | The sample spreadsheets had classes dated 30 Nov 09:00, so after that hour the "bad" file showed 2 errors instead of 1 (the extra one: "in the past"). Test data, not a code bug | Sample dates moved 30 days later (`tests/fixtures-schedule-*.xlsx`) | Whole browser run passes again |
