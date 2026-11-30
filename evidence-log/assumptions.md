@@ -56,7 +56,7 @@ Area 1 asks whether goers want it, Area 2 whether owners will supply seats, and 
 | 2.2 Willing to sell single classes | A yes, B yes if she controls seats, C yes, D yes (would test on a couple of classes), E "maybe", F yes on the manager's behalf | **5 of 6** stated interest; **no commitment to a date yet** |
 | 2.3 Fits current workflow | Owners insist on choosing seats themselves and on low admin; D and E only use Instagram today | Requirement known, not tested |
 | 3.1 Separates genuine goers from gamers | Nothing | Untested |
-| 3.2 No cannibalisation | Owners' condition that regulars never see the offer (B, C, D, E) | Requirement known, untested |
+| 3.2 No cannibalisation | Owners' condition that regulars never see the offer (B, C, D, E) | Requirement known, untested. **1 Dec:** the rule was dropped (anyone can book); cannibalisation is now watched in the pilot through "came back" and Owner E's point on regulars |
 | 3.3 Unit economics positive | Fermi estimate of empty seats only (`Fermi_estimate.md`) | Untested |
 
 AI-simulated owner responses in `gym_owners.md` and the illustrative card trials in `oz-trials.md` are excluded because they are not evidence.
