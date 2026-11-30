@@ -20,6 +20,7 @@
 - Signed in: first name and phone are filled in, the confirmation goes to the account email, and *My bookings* shows the account's bookings on any device.
 - Not signed in: booking works as before, with an optional email field for the confirmation.
 - An account can only ever see its own bookings.
+- **Source:** HYPOTHESIS (`decision-log.md`, 28 Nov: "Accounts for goers: HYPOTHESIS, so guest booking stays").
 
 ## Personal data (updates the AGENTS.md rule)
 First name, phone, and an email only when the person gives one or has an account. Owners see first name + last 3 digits. Message content is not stored, only the outcome.
