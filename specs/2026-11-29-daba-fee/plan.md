@@ -1,4 +1,6 @@
-# Plan: Daba fee per first visit (R17)
+# Plan: Daba fee on every Daba booking (R17)
+
+*Title updated 1 Dec: the fee started as "per first visit" and was changed on 29 Nov to every booking that came, didn't show or cancelled late (`requirements.md`). Step 7 done on 29 Nov: 15% accepted by Owners D and E.*
 
 | # | Task | Where |
 |---|---|---|
