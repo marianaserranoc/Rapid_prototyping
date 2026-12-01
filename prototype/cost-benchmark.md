@@ -7,7 +7,7 @@
 | Item | Plan | Cost | Source / check |
 |---|---|---|---|
 | Database + functions | Supabase free plan | 0 MAD | Check current free-plan limits and pausing rules before the pilot |
-| Hosting | GitHub Pages | 0 MAD | Public repo |
+| Hosting | Netlify free plan (GitHub Pages as backup) | 0 MAD | Public repo |
 | Confirmation message | Goer sends to her own WhatsApp | 0 MAD | Automatic WhatsApp API would add a per-message fee: price it before switching |
 | Payments | Pay at the studio; card step is a demo | 0 MAD | Real card payments (CMI or an aggregator) add a per-transaction fee: get quotes before the decision in `decision-log.md` |
 | Confirmation emails | Brevo free plan | 0 MAD up to 300/day | Paid plans above that |
@@ -28,10 +28,11 @@
 | Period | Successful tasks (came) | Running cost | Cost per successful task |
 |---|---|---|---|
 | Round 2 (27–29 Nov) | Not counted: sample classes in test sessions, not real bookings (`user-feedback.md` §6) | 0 MAD | n/a |
-| Phase 2 pilot | _from summary screen_ | 0 MAD | _compute_ |
+| Week of 30 Nov (Owner G's real classes) | 4 (from the owner's weekly report, `user-feedback.md` §6) | 0 MAD | 0 MAD running; build cost 0 MAD extra, so 0 MAD per successful task |
+| Phase 2 pilot (from 7 Dec) | From the team dashboard (`team.html`) each week | 0 MAD at pilot scale | Running cost ÷ people who came |
 
 **Reading it:** running cost is ~0 at pilot scale, so the number that matters is **build cost ÷ newcomers who came**, and whether owners would pay more than that per newcomer (revenue model question in `roadmap.md`, Later).
 
 ## Revenue side (proposed, not charged)
-The 15% Daba fee (R17) is shown in the owner's report but not charged, and was **accepted by both pilot owners** in Round 2 (29 Nov), with two points to settle before charging: no-shows (Owner D) and regulars (Owner E). Example: on a 230 MAD class, one successful task would bring Daba 34.50 MAD. Compare that with the cost per successful task once the pilot gives a real count.
+The 15% Daba fee (R17) is shown in the owner's report but not charged, and was **validated with both pilot owners** in Round 2 (29 Nov: Owners D and E accepted it), with two points to settle before charging: no-shows (Owner D) and regulars (Owner E). Example: on a 230 MAD class, one successful task would bring Daba 34.50 MAD. Compare that with the cost per successful task once the pilot gives a real count.
 
