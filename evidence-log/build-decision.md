@@ -4,7 +4,7 @@
 
 
 ## Update, 30 Nov 2026: ITERATE, not invest yet
-**What changed since 13 Oct:** the skeleton grew into the live app (`daba-app.netlify.app`, specs R1–R24, 68/68 ground-truth cases). On 30 Nov **Owner G** (Casablanca) ran the first real class through it: 4 seats released, 3 booked, 3 came; for the week 4 first visits, 0 no-shows, 680 MAD from people who came, a 102 MAD fee shown, not charged (`user-feedback.md` §6). Owners D and E accepted the 15% fee on 29 Nov. Still not met: the owner test (4 owners would offer it, against 5 of 8) and any evidence that newcomers come back.
+**What changed since 13 Oct:** the skeleton grew into the live app (`daba-app.netlify.app`, specs R1–R24, 68/68 ground-truth cases). On 30 Nov **Owner G** (Casablanca) ran the first real class through it: 4 seats released, 3 booked, 3 came; for the week 4 first visits, 0 no-shows, 680 MAD from people who came, a 102 MAD fee shown, not charged (`user-feedback.md` §6). Owners D and E accepted the 15% fee on 29 Nov (validated with owners; shown, not charged, in the pilot). Still not met: the owner test (4 owners would offer it, against 5 of 8) and any evidence that newcomers come back.
 
 **Next move:** a **6-week pilot** with the same flow every week, to answer one question: do first-time goers come back at full price?
 
@@ -20,14 +20,16 @@
 
 ---
 
-## 1. What we had to know before building, and what we know now
+*Sections 1–6 below are the 13 Oct decision, kept as written; what changed since is in the 30 Nov update above and in `specs/decision-log.md`.*
+
+## 1. What we had to know before building, and what we knew on 13 Oct
 
 | Gate question | Answer | Evidence | Confidence |
 |---|---|---|---|
 | Is the owner's pain real and recurring? | **Yes** | 4 owners (A, C, D, E) name a specific quiet class at about 30% full, paying the instructor anyway (A, C, D, E) | Medium: n=4, reported |
 | Do owners reject the current fix (discounting)? | **Yes** | 5 of 5 owners A–E (proxy F excluded) | Medium: stated |
 | Does removing the pack change what newcomers do? | **Yes, at reservation level** | A/B test: 64% vs. 28%, +36 pp, p = 0.011, n=50, threshold set before testing | Medium: real action, but reservation ≠ attendance |
-| Would owners use it? | **Probably** | Owners A–E: 4 say yes and 1 says maybe, under conditions we can build | Low: no owner has committed a real class yet |
+| Would owners use it? | **Probably** | Owners A–E: 4 say yes and 1 says maybe, under conditions we can build | Low on 13 Oct: no owner had committed a real class yet (Owner G ran one on 30 Nov) |
 | Do newcomers come back at full price? | **Unknown** | Not tested | None: **now the riskiest assumption** |
 | Is the prize worth it? | **Yes, at solopreneur scale** | ≈ 4,200 MAD a week of extra revenue per studio if 2 seats per off-peak class fill (`size-of-the-prize.md`) | Low: assumptions in the chain |
 
@@ -39,7 +41,7 @@ Only what the pilot needs to measure attendance and return:
 | Build | Why | Requirement |
 |---|---|---|
 | Owner releases chosen seats (one WhatsApp message or one form) | Owner control is a condition for 4 of 5 owners | R1 |
-| Offer visible to newcomers only | Regulars must never see it (C, D, E) | R2 |
+| ~~Offer visible to newcomers only~~ | Regulars must never see it (C, D, E). **Dropped 28 Nov:** anyone can book; the report shows first visits and came back (R22) | ~~R2~~ |
 | One class, no pack, full price, pay at the studio | The variable the A/B test validated | R3 |
 | Confirmation within 1 minute | Slow replies lose bookings (G2, G4) | R4 |
 | No overbooking; clear cancellation terms | Trust for owners and goers | R5, R6 |
