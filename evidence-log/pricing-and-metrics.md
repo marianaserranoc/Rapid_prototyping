@@ -1,6 +1,6 @@
 # Pricing and metrics
 
-*30 Nov 2026. Backs the economics slide. Every line is marked **MEASURED** (we have the number), **TARGET** (set before the pilot) or **HYPOTHESIS** (nobody has paid it or reacted to it yet). Nothing is charged during the pilot.*
+*30 Nov 2026. Backs the economics slide. Every line is marked **MEASURED** (we have the number), **TARGET** (set before the pilot) or **HYPOTHESIS** (nobody has paid it or reacted to it yet), plus **VALIDATED WITH OWNERS** for the 15% fee (owners reacted to it on their own report and accepted it; nobody has paid it yet). Nothing is charged during the pilot.*
 
 ## 1. Cost per successful task
 **Successful task:** one Daba booking that the owner marks as *came* (`prototype/cost-benchmark.md`).
@@ -16,7 +16,7 @@
 | **Total per month** | **0 MAD** | **≈ 1,150 MAD** | **≈ 1,530 MAD** | Derived (MAD at ≈ 10 per USD) |
 | Successful tasks per month | 4 in the week of 30 Nov | ≈ 600 (10 × 2 extra × 7 classes × 4.3 weeks) | ≈ 3,000 | MEASURED / TARGET |
 | **Running cost per successful task** | **0 MAD** | **≈ 1.9 MAD** | **≈ 0.5 MAD** | Derived |
-| Daba fee income (15% of 230 MAD) | 102 MAD in the week of 30 Nov (shown, not charged) | ≈ 20,700 MAD | ≈ 103,500 MAD | MEASURED / derived |
+| Daba fee income (15% of each booking; projections use an average class of 230 MAD) | 102 MAD in the week of 30 Nov (15% of 680 MAD; shown, not charged) | ≈ 20,700 MAD | ≈ 103,500 MAD | MEASURED / derived |
 | Full delivery: AI build cost and human review time | See `cost-benchmark.md`, "Build cost" | Team time for onboarding owners and chasing attendance | | Open gap |
 
 **Email volume (our estimate):** about 3.5 emails per booking (confirmation to goer and studio, thank-you, some cancellations and waitlist) plus one "who came?" email per class: ≈ 2,400 a month at 10 studios (≈ 80 a day, fits Brevo's free 300 a day) and ≈ 12,000 at 50 studios (≈ 400 a day, over the free cap). Either way we need our own sender domain: IE's Outlook bounces the student sender.
@@ -33,7 +33,7 @@
 | What we charge for | A booking made through Daba that **came, didn't show, or cancelled less than 3 h before** | The studio held the seat in all three cases; cancelling on time is free | DECISION (`specs/2026-11-29-daba-fee`) |
 | Who pays | The studio, out of the full price it charges | Goers pay the studio's normal price; no discount, so regulars see no cheaper deal (Owners A–E) | DECISION |
 | Packaging | **Now:** pay per booking, no subscription. **Later, once studios trust us:** a monthly studio plan (listing, who came, came-back report) with a lower or no per-booking fee. **Last:** a goer subscription, only for people who already come back | A newcomer sees a subscription as one more commitment: a 3-class pack cut bookings from 64% to 28% (`ab-test-results.md`), and NOVA's subscription failed at first while packs sold (`interview-nova-founder.md`) | Now: DECISION. Later steps: PLAN, not tested |
-| Proposed price | **15% of the class price** (34.50 MAD on a 230 MAD class) | Shown in the owner's report, not charged | **HYPOTHESIS, accepted by both pilot owners** (29 Nov); not yet paid |
+| Price | **15% of the class price** (34.50 MAD on a 230 MAD class) | Shown in the owner's report, not charged | **VALIDATED WITH OWNERS**: accepted by both pilot owners, D and E (29 Nov, STATED); not yet paid |
 | Price floor | Above the cost per successful task, and above the team time per studio once measured | ≈ 1.9 MAD of running cost per booking at 10 studios (≈ 0.5 at 50); team time not yet measured | HYPOTHESIS |
 | Alternative on the table | A fee per **first-time goer** only | Owner E: "I'd rather pay per new person than a percentage of everyone, because my regulars were already coming." | REPORTED (Owner E, 29 Nov) |
 
