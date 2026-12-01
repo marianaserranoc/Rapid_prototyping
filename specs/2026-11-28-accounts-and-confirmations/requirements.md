@@ -22,6 +22,12 @@
 - An account can only ever see its own bookings.
 - **Source:** HYPOTHESIS (`decision-log.md`, 28 Nov: "Accounts for goers: HYPOTHESIS, so guest booking stays").
 
+## R16 extension (1 Dec 2026): guest limit · **PLANNED, NOT BUILT**
+- A goer can book **2–3 times as a guest** (counted by phone number); after that, booking asks them to create an account or sign in. The exact number (2 or 3) is set when this is built.
+- Until then, guest booking has **no limit** in the app.
+- **Why:** keeps the first booking frictionless (the A/B test favoured the lowest-friction path) while letting Daba recognise returning goers and limit fake or repeated guest bookings.
+- **Source:** DECISION (`decision-log.md`, 1 Dec).
+
 ## Personal data (updates the AGENTS.md rule)
 First name, phone, and an email only when the person gives one or has an account. Owners see first name + last 3 digits. Message content is not stored, only the outcome.
 
