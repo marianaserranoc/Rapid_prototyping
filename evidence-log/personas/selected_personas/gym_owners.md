@@ -1,6 +1,6 @@
 # Owner personas — selected
 
-**Updated:** 12 Oct 2026. Five real owners: A, B, C, plus **D** (interviewed by Khaled) and **E, Karim** (Rabat, interviewed by Yassin). Why these three personas were kept and what happened to the other owner candidates: `personas/persona-selection.md`.
+**Updated:** 12 Oct 2026. Five real owners: A, B, C, plus **D** (interviewed by Khaled) and **E** (Rabat, interviewed by Yassin). Why these three personas were kept and what happened to the other owner candidates: `personas/persona-selection.md`.
 
 ## Stage 1 — Interviews (5 real owners)
 
@@ -51,7 +51,7 @@
 
 **Why Persona 1:** his reason for refusing discounts is protecting what regulars pay, which is this persona's defining trait. **New for the persona:** he values a newcomer only if they become a regular.
 
-### Added 12 Oct: Owner E (Karim, Rabat) → Persona 2, the Capacity-Protective Studio Owner
+### Added 12 Oct: Owner E (Rabat) → Persona 2, the Capacity-Protective Studio Owner
 
 **Respondent:** Real Owner E · **Method:** Zoom, recorded by Yassin (2 min 01 s) · Independent yoga and mobility studio, ~16 classes a week · Detail: `../../interviews/transcriptions/gym-owner-rabat-yassin-interview.md`
 
