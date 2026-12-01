@@ -1,7 +1,7 @@
 # Interview Report
 
 **Date:** 12 October 2026 · **Format:** Zoom call, audio recording (2 min 01 s) · **Interviewer:** Yassin
-**Participant:** Karim, real studio owner in Rabat (yoga and mobility, ~16 classes a week) · matches Owner Persona 2, the Capacity-Protective Studio Owner
+**Participant:** Owner E, real studio owner in Rabat (yoga and mobility, ~16 classes a week) · matches Owner Persona 2, the Capacity-Protective Studio Owner
 **Evidence status:** Real interview. Log in `user-feedback.md` with REPORTED tags.
 
 ---
@@ -12,7 +12,7 @@ To learn which of a real Rabat studio's classes is emptiest, what the owner has 
 
 ## 2. Participant profile
 
-Karim owns an independent yoga and mobility studio in Rabat running about 16 classes a week. He sets the schedule himself and follows attendance class by class.
+Owner E owns an independent yoga and mobility studio in Rabat running about 16 classes a week. He sets the schedule himself and follows attendance class by class.
 
 ## 3. Summary of answers
 
